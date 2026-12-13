@@ -1591,7 +1591,7 @@
         }
 
         if (!isAdmin && !isOwnedByCurrentDevice(matchId, slotIndex, player)) {
-          showToast("Puoi disdire solo il tuo posto dal dispositivo con cui hai prenotato. Per modifiche contatta la segreteria.", "error");
+          showToast("Non puoi modificare o disdire il posto di un altro giocatore.", "error");
           return;
         }
 
@@ -1800,7 +1800,7 @@
               } else if (ownedLocally) {
                 actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 transition flex-shrink-0 cursor-pointer">Disdici</button>`;
               } else {
-                actionHtml = `<span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-400 flex-shrink-0">Occupato</span>`;
+                actionHtml = `<span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-400 flex-shrink-0 select-none">Occupato</span>`;
               }
 
               return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border ${ownedLocally && !isAdmin ? "border-lime-400/45" : "border-slate-700/80"}">
