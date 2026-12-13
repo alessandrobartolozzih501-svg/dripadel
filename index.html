@@ -265,11 +265,11 @@
         </div>
 
         <div id="typeFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti (0)</button>
-          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite (0)</button>
-          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Quadrangolari (0)</button>
-          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezioni (0)</button>
-          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezione Partita (0)</button>
+          <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti</button>
+          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite</button>
+          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Quadrangolari</button>
+          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezioni</button>
+          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezione Partita</button>
         </div>
       </div>
 
@@ -556,6 +556,7 @@
       const RTDB_NODE_PATH = "dripadel_v4";
       const ADMIN_DEVICE_KEY = "dripadel_admin_device_trusted_v1";
       const MY_BOOKINGS_KEY = "dripadel_my_bookings_v1";
+      const DEVICE_BOOKINGS_KEY = "dripadel_device_bookings_v1";
 
       let state = {
         adminPin: DEFAULT_PIN,
@@ -683,6 +684,95 @@
         const savedNorm = map[`${matchId}__${slotIndex}`];
         if (!savedNorm) return false;
         return savedNorm === normalizeName(playerName);
+      }
+
+      // Legge tutte le prenotazioni registrate su questo dispositivo (matchId -> array di slotIndex)
+      function getDeviceBookingsMap() {
+        try {
+          const raw = localStorage.getItem(DEVICE_BOOKINGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      // Registra che questo dispositivo ha occupato slotIndex su matchId
+      function saveDeviceBooking(matchId, slotIndex) {
+        try {
+          const map = getDeviceBookingsMap();
+          const currentSlots = Array.isArray(map[matchId]) ? map[matchId] : [];
+          if (!currentSlots.includes(slotIndex)) {
+            currentSlots.push(slotIndex);
+          }
+          map[matchId] = currentSlots;
+          localStorage.setItem(DEVICE_BOOKINGS_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      // Rimuove slotIndex dalla memoria del dispositivo quando viene liberato
+      function removeDeviceBooking(matchId, slotIndex) {
+        try {
+          const map = getDeviceBookingsMap();
+          const currentSlots = Array.isArray(map[matchId]) ? map[matchId] : [];
+          const nextSlots = currentSlots.filter(idx => idx !== slotIndex);
+          if (nextSlots.length > 0) {
+            map[matchId] = nextSlots;
+          } else {
+            delete map[matchId];
+          }
+          localStorage.setItem(DEVICE_BOOKINGS_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      // Controlla se questo dispositivo ha già un posto attivo sullo stesso evento o in un evento sovrapposto
+      function findDeviceBookingConflict(targetMatch) {
+        const devMap = getDeviceBookingsMap();
+        if (!devMap || typeof devMap !== "object") return null;
+
+        const targetStart = timeToMinutes(targetMatch.time);
+        const targetEnd = targetStart + getEventDurationMinutes(targetMatch.type);
+
+        for (const [bookedMatchId, slotIndices] of Object.entries(devMap)) {
+          if (!Array.isArray(slotIndices) || !slotIndices.length) continue;
+          const bookedMatch = state.matches[bookedMatchId];
+          if (!bookedMatch) continue;
+
+          const maxSlots = getMaxSlots(bookedMatch.type);
+          const players = Array.isArray(bookedMatch.players) ? bookedMatch.players : [];
+
+          // Ripulisce eventuali slot non più occupati sul database/stato
+          const activeSlots = slotIndices.filter(idx => {
+            if (idx < 0 || idx >= maxSlots) return false;
+            return String(players[idx] || "").trim() !== "";
+          });
+
+          if (!activeSlots.length) continue;
+
+          if (bookedMatch.id === targetMatch.id) {
+            return {
+              sameMatch: true,
+              match: bookedMatch,
+              reason: "Questo dispositivo ha già prenotato 1 posto su questo evento (anche cambiando nome non puoi prendere un secondo posto sullo stesso evento)."
+            };
+          }
+
+          if (bookedMatch.date === targetMatch.date) {
+            const otherStart = timeToMinutes(bookedMatch.time);
+            const otherEnd = otherStart + getEventDurationMinutes(bookedMatch.type);
+            const overlaps = targetStart < otherEnd && targetEnd > otherStart;
+
+            if (overlaps) {
+              return {
+                sameMatch: false,
+                match: bookedMatch,
+                reason: `Questo dispositivo ha già una prenotazione in fascia oraria sovrapposta (${bookedMatch.time} • ${bookedMatch.court} - ${formatTypeLabel(bookedMatch.type)}).`
+              };
+            }
+          }
+        }
+
+        return null;
       }
 
       function isTrustedAdminDevice() {
@@ -1473,15 +1563,6 @@
       }
 
       function syncFilterButtons() {
-        const days7 = getNext7Days();
-        const activeMatches = Object.values(state.matches || {}).filter(m => m && days7.includes(m.date));
-        const counts = {
-          all: activeMatches.length,
-          partita: activeMatches.filter(m => m.type === "partita").length,
-          quadrangolare: activeMatches.filter(m => m.type === "quadrangolare").length,
-          lezione: activeMatches.filter(m => m.type === "lezione").length,
-          lezione_partita: activeMatches.filter(m => m.type === "lezione_partita").length
-        };
         const labels = {
           all: "Tutti",
           partita: "Partite",
@@ -1493,8 +1574,7 @@
         document.querySelectorAll(".filter-btn").forEach(b => {
           const filterKey = b.getAttribute("data-filter") || "all";
           const active = filterKey === state.selectedFilter;
-          const count = counts[filterKey] ?? 0;
-          b.textContent = `${labels[filterKey] || filterKey} (${count})`;
+          b.textContent = labels[filterKey] || filterKey;
           b.className = `filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs transition cursor-pointer ${
             active
               ? "font-extrabold bg-lime-400 text-slate-950"
@@ -1574,6 +1654,12 @@
         }
 
         if (!isAdmin) {
+          const deviceConflict = findDeviceBookingConflict(match);
+          if (deviceConflict) {
+            showBookModalError(`Errore: ${deviceConflict.reason}`);
+            return;
+          }
+
           const conflict = findConflictingBooking(fullName, match, pendingBookTarget.slotIndex);
           if (conflict) {
             showBookModalError(`Errore: ${fullName} — ${conflict.reason}`);
@@ -1586,6 +1672,7 @@
 
         match.players[targetSlotIdx] = fullName;
         saveMyBookingOwnership(targetMatchId, targetSlotIdx, fullName);
+        saveDeviceBooking(targetMatchId, targetSlotIdx);
 
         const filledCount = match.players.filter(p => String(p || "").trim() !== "").length;
         if (filledCount < maxSlots) {
@@ -1629,6 +1716,7 @@
         match.players[slotIndex] = "";
         match.courtConfirmed = false;
         removeMyBookingOwnership(matchId, slotIndex);
+        removeDeviceBooking(matchId, slotIndex);
         saveState();
         renderDayTabs();
         renderMatches();
