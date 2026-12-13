@@ -3,13 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRIPADEL — Partite, Quadrangolari, Lezioni & Lezioni Partita</title>
   <meta name="theme-color" content="#0a2548" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DRIPADEL" />
-  <link id="pwaManifestLink" rel="manifest" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" />
-  <title>DRIPADEL — Partite, Quadrangolari, Lezioni &amp; Lezioni Partita</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
@@ -120,7 +118,6 @@
   </style>
 </head>
 <body>
-  <!-- Sfondo campo da padel animato -->
   <div class="padel-bg" aria-hidden="true">
     <div class="padel-court-lines"></div>
     <div class="padel-ball b1"></div>
@@ -129,18 +126,15 @@
     <div class="padel-ball b4"></div>
   </div>
 
-  <!-- Banner notifica in alto -->
   <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold items-center justify-between gap-3">
     <span id="toastMessage"></span>
     <button id="toastClose" type="button" class="text-xs uppercase tracking-wider opacity-80 hover:opacity-100 font-bold cursor-pointer">Chiudi</button>
   </div>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
-    <!-- Intestazione DRIPADEL -->
     <header class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <!-- Logo DRIPADEL — Centro Sportivo Dribbling -->
           <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-slate-900">
             <svg viewBox="0 0 220 260" class="w-full h-full" role="img" aria-label="Logo DRIPADEL Centro Sportivo Dribbling">
               <defs>
@@ -189,7 +183,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">Settimanale (7gg)</span>
               <span id="realtimeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/35">Auto-Sync Live</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Partite, Quadrangolari, Lezioni &amp; Lezioni Partita • Via Giuseppe Cerbara, 35 - Roma</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Partite, Quadrangolari, Lezioni & Lezioni Partita • Via Giuseppe Cerbara, 35 - Roma</p>
             <p class="text-xs text-lime-300/90 font-medium mt-0.5">Maestri: Alessandro e Fabrizio Bartolozzi • Tel: 342 188 1563</p>
           </div>
         </div>
@@ -197,7 +191,7 @@
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
           <button id="btnInstallApp" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
             <span>📲</span>
-            <span id="installBtnLabel">Installa App</span>
+            <span id="installAppLabel">Installa App</span>
           </button>
           <button id="btnToggleAdmin" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
             <span id="adminBtnIcon">🔒</span>
@@ -206,21 +200,19 @@
         </div>
       </div>
 
-      <!-- Regole principali sintetiche -->
       <div class="mt-4 pt-4 border-t border-slate-700/70 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-slate-200">
         <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
           <strong class="text-lime-300">Nome e Cognome obbligatori:</strong> due caselle separate; niente doppio posto sullo stesso evento o su fasce orarie sovrapposte dello stesso giorno.
         </div>
         <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-sky-300">Disdetta gratuita fino a 8 ore prima:</strong> entro 8 ore dall'orario dell'evento la disdetta è bloccata per i giocatori (gestibile dall'Admin).
+          <strong class="text-sky-300">Disdetta gratuita fino a 8 ore prima:</strong> entro 8 ore dall'orario dell'evento o a partita chiusa la disdetta è bloccata per i giocatori (gestibile dall'Admin).
         </div>
         <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-amber-300">Campo &amp; Conferma:</strong> il campo non è garantito finché non si chiudono i posti e viene confermato dall'amministratore.
+          <strong class="text-amber-300">Campo & Conferma:</strong> il campo non è garantito finché non si chiudono i posti e viene confermato dall'amministratore.
         </div>
       </div>
     </header>
 
-    <!-- Pannello Amministratore -->
     <section id="adminPanel" class="hidden glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl border-amber-400/40 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
         <div>
@@ -240,16 +232,18 @@
         </div>
       </div>
 
-      <!-- Conferma Campi Chiusi & Sincronizzazione Mail -->
       <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-extrabold text-white">📩 Conferma Campi Chiusi &amp; Notifiche Mail</h3>
-            <p class="text-xs text-slate-400">Destinatario notifiche: <span class="text-sky-300 font-semibold">alessandrobartolozzih501@gmail.com</span></p>
+            <h3 class="text-sm font-extrabold text-white">📩 Conferma Campi Chiusi & Notifiche Admin</h3>
+            <p class="text-xs text-slate-400">Destinatario mail: <span class="text-sky-300 font-semibold">alessandrobartolozzih501@gmail.com</span></p>
             <p id="emailSyncStatusText" class="text-xs font-bold text-emerald-300 mt-0.5"></p>
             <p id="cloudSyncStatusText" class="text-xs font-extrabold text-sky-300 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="btnEnableAdminPush" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+              🔔 Attiva Notifiche Admin
+            </button>
             <button id="btnTestMail" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer">
               Invia Mail di Prova
             </button>
@@ -263,7 +257,6 @@
       </div>
     </section>
 
-    <!-- Barra selettore giorni settimanali (7 giorni) e filtri categoria -->
     <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
@@ -271,7 +264,6 @@
           <p id="selectedDateSubtitle" class="text-xs text-slate-300"></p>
         </div>
 
-        <!-- Filtri tipologia -->
         <div id="typeFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
           <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti</button>
           <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite (4)</button>
@@ -281,11 +273,9 @@
         </div>
       </div>
 
-      <!-- 7 giorni della settimana -->
       <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
-    <!-- Griglia Eventi del Giorno -->
     <main>
       <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
       <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-3">
@@ -294,11 +284,10 @@
       </div>
     </main>
 
-    <!-- Bacheca & Chat Soci -->
     <section class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-white">💬 Bacheca &amp; Chat Soci DRIPADEL</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">💬 Bacheca & Chat Soci DRIPADEL</h2>
           <p class="text-xs text-slate-300">Cerchi un quarto giocatore, vuoi scambiare orario o chiedere info ai maestri? Scrivi qui.</p>
         </div>
         <span class="text-xs font-semibold text-lime-300 bg-lime-400/10 border border-lime-400/30 px-3 py-1 rounded-full self-start sm:self-auto">
@@ -332,56 +321,19 @@
       </form>
     </section>
 
-    <!-- Footer Centro Sportivo Dribbling -->
     <footer class="glass-panel rounded-3xl p-4 sm:p-5 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <p class="font-bold text-white">DRIPADEL — Centro Sportivo Dribbling</p>
         <p>Via Giuseppe Cerbara, 35 - Roma • Maestri: Alessandro e Fabrizio Bartolozzi</p>
       </div>
       <div class="sm:text-right">
-        <p class="font-semibold text-lime-300">Info &amp; Segreteria: 342 188 1563</p>
+        <p class="font-semibold text-lime-300">Info & Segreteria: 342 188 1563</p>
         <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio</p>
       </div>
     </footer>
   </div>
 
-  <!-- Modale Installa App (PC, Android, iPhone / iPad) -->
-  <div id="installModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-lime-400/50 space-y-4 my-auto">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-lime-400/20 border border-lime-400/40 flex items-center justify-center text-2xl flex-shrink-0">
-            🎾
-          </div>
-          <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-lime-300">App Ufficiale</span>
-            <h3 class="text-lg font-black text-white mt-0.5">Installa DRIPADEL</h3>
-            <p id="installDeviceSubtitle" class="text-xs text-slate-300 mt-0.5">Aggiungi l'icona sul tuo dispositivo</p>
-          </div>
-        </div>
-        <button id="closeInstallModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-
-      <div id="installDirectBox" class="hidden rounded-2xl p-4 bg-lime-400/15 border border-lime-400/40 space-y-3">
-        <p class="text-xs sm:text-sm text-slate-100 font-semibold leading-relaxed">
-          Il tuo dispositivo supporta l'installazione diretta con un clic! Verrà creata l'icona <strong class="text-lime-300">DRIPADEL</strong> sulla schermata principale / Desktop.
-        </p>
-        <button id="btnConfirmNativeInstall" type="button" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow-lg transition cursor-pointer">
-          Installa Ora su Questo Dispositivo
-        </button>
-      </div>
-
-      <div id="installStepsContainer" class="space-y-2.5 text-xs text-slate-200"></div>
-
-      <div class="flex items-center justify-end pt-1">
-        <button id="cancelInstallModal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
-          Ho capito
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modale Prenotazione Posto (Nome e Cognome in 2 caselle obbligatorie) -->
+  <!-- Modale Prenotazione -->
   <div id="bookModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-slate-600/60 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -437,7 +389,60 @@
     </div>
   </div>
 
-  <!-- Modale Crea / Modifica Evento (Admin) -->
+  <!-- Modale Verifica Identità per Disdetta da Altro Dispositivo -->
+  <div id="cancelVerifyModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-rose-400/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Verifica Identità Giocatore</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Conferma Disdetta Posto</h3>
+          <p id="cancelVerifySubtitle" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <button id="closeCancelVerifyModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div id="cancelVerifyError" class="hidden rounded-2xl px-3.5 py-2.5 bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-bold"></div>
+
+      <form id="cancelVerifyForm" class="space-y-3.5">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Per evitare disdette accidentali sul posto di altri giocatori, inserisci esattamente <strong>Nome e Cognome</strong> del posto da liberare:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cancelFirstName" class="block text-xs font-bold text-slate-200 mb-1">Nome *</label>
+            <input
+              id="cancelFirstName"
+              type="text"
+              required
+              placeholder="Il tuo Nome"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+            />
+          </div>
+          <div>
+            <label for="cancelLastName" class="block text-xs font-bold text-slate-200 mb-1">Cognome *</label>
+            <input
+              id="cancelLastName"
+              type="text"
+              required
+              placeholder="Il tuo Cognome"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="abortCancelVerifyModal" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            Annulla
+          </button>
+          <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-500 hover:bg-rose-400 text-white shadow cursor-pointer">
+            Conferma Disdetta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale Crea / Modifica Evento -->
   <div id="matchModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl border-amber-400/40 space-y-4 my-auto">
       <div class="flex items-start justify-between gap-3">
@@ -481,7 +486,6 @@
           </div>
         </div>
 
-        <!-- Menu a tendina Maestri per Lezione Partita -->
         <div id="maestroSelectBox" class="hidden rounded-2xl p-3 bg-sky-500/10 border border-sky-400/40 space-y-1.5">
           <label for="maestroSelect" class="block text-xs font-extrabold text-sky-300">
             Seleziona Maestro (occupa subito il 1° posto)
@@ -571,6 +575,25 @@
     </div>
   </div>
 
+  <!-- Modale Istruzioni Installa App -->
+  <div id="installHelpModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-lime-400/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-lime-300">App Web DRIPADEL</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Aggiungi DRIPADEL alla Schermata Home</h3>
+        </div>
+        <button id="closeInstallHelpModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="installHelpBody" class="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+      <div class="flex justify-end pt-1">
+        <button id="okInstallHelpModal" type="button" class="min-h-[40px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 cursor-pointer">
+          Ho capito
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -584,6 +607,8 @@
       const DEFAULT_PIN = "1234";
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
+      const ADMIN_DEVICE_KEY = "dripadel_admin_device_trusted_v1";
+      const MY_BOOKINGS_KEY = "dripadel_my_bookings_v1";
 
       let state = {
         adminPin: DEFAULT_PIN,
@@ -597,7 +622,9 @@
 
       let isAdmin = false;
       let pendingBookTarget = null;
+      let pendingCancelVerifyTarget = null;
       let editingMatchId = null;
+      let deferredInstallPrompt = null;
       let lastEmailSyncStatus = `Pronto per invio a ${NOTIFICATION_EMAIL}`;
       let lastCloudSyncStatus = "Connessione al database in corso...";
       let rtdbEventSource = null;
@@ -606,165 +633,207 @@
       let pendingCloudSave = false;
       let hasPendingLocalChanges = false;
       let lastRemotePayloadJson = "";
-      let deferredInstallPrompt = null;
+      const notifiedClosedAlertIds = new Set();
 
-      function setupPwaAssets() {
+      function setupPwaInstallSupport() {
         try {
-          const canvas = document.createElement("canvas");
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext("2d");
-          if (ctx) {
-            const grad = ctx.createLinearGradient(0, 0, 512, 512);
-            grad.addColorStop(0, "#0a2548");
-            grad.addColorStop(1, "#124b8a");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 512, 512);
-
-            ctx.strokeStyle = "rgba(255,255,255,0.85)";
-            ctx.lineWidth = 10;
-            ctx.strokeRect(36, 36, 440, 440);
-            ctx.beginPath();
-            ctx.moveTo(256, 36);
-            ctx.lineTo(256, 476);
-            ctx.stroke();
-
-            ctx.fillStyle = "#a3e635";
-            ctx.beginPath();
-            ctx.arc(256, 185, 68, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "#0f172a";
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.arc(256, 185, 44, 0.2 * Math.PI, 0.8 * Math.PI);
-            ctx.stroke();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "900 62px Inter, Arial, sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("DRIPADEL", 256, 338);
-
-            ctx.fillStyle = "#bef264";
-            ctx.font = "700 24px Inter, Arial, sans-serif";
-            ctx.fillText("CENTRO SPORTIVO DRIBBLING", 256, 382);
-
-            const iconDataUrl = canvas.toDataURL("image/png");
-            const appleLink = document.getElementById("appleTouchIconLink");
-            if (appleLink) appleLink.href = iconDataUrl;
-
-            const manifestObj = {
-              name: "DRIPADEL — Centro Sportivo Dribbling",
-              short_name: "DRIPADEL",
-              description: "Prenotazione Partite, Quadrangolari, Lezioni e Lezioni Partita",
-              start_url: window.location.href,
-              display: "standalone",
-              background_color: "#07172c",
-              theme_color: "#0a2548",
-              icons: [
-                {
-                  src: iconDataUrl,
-                  sizes: "512x512",
-                  type: "image/png",
-                  purpose: "any maskable"
-                }
-              ]
-            };
-            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-            const manifestUrl = URL.createObjectURL(manifestBlob);
-            const manifestLink = document.getElementById("pwaManifestLink");
-            if (manifestLink) manifestLink.href = manifestUrl;
-          }
+          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260"><rect width="220" height="260" rx="44" fill="#0f172a"/><circle cx="110" cy="110" r="66" fill="#bef264"/><text x="110" y="218" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#ffffff">DRIPADEL</text></svg>`;
+          const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+          const manifest = {
+            name: "DRIPADEL — Centro Sportivo Dribbling",
+            short_name: "DRIPADEL",
+            start_url: location.href,
+            display: "standalone",
+            background_color: "#07172c",
+            theme_color: "#0a2548",
+            icons: [
+              { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+              { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
+            ]
+          };
+          const link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+          document.head.appendChild(link);
         } catch (_) {}
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          const lbl = document.getElementById("installAppLabel");
+          if (lbl) lbl.textContent = "App Installata";
+        });
       }
 
-      function detectPlatformInfo() {
-        const ua = navigator.userAgent || "";
-        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        const isAndroid = /Android/i.test(ua);
-        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-        const isInIframe = window.self !== window.top;
-        return { isIOS, isAndroid, isStandalone, isInIframe };
-      }
+      function handleInstallAppClick() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.finally(() => {
+            deferredInstallPrompt = null;
+          });
+          return;
+        }
+        const modal = document.getElementById("installHelpModal");
+        const body = document.getElementById("installHelpBody");
+        if (!modal || !body) return;
 
-      function openInstallModal() {
-        const modal = document.getElementById("installModal");
-        const subtitle = document.getElementById("installDeviceSubtitle");
-        const directBox = document.getElementById("installDirectBox");
-        const stepsContainer = document.getElementById("installStepsContainer");
-        if (!modal || !stepsContainer) return;
-
-        const { isIOS, isAndroid, isStandalone, isInIframe } = detectPlatformInfo();
-
-        if (isStandalone) {
-          if (subtitle) subtitle.textContent = "App già installata su questo dispositivo";
-          directBox?.classList.add("hidden");
-          stepsContainer.innerHTML = `
-            <div class="rounded-2xl p-3.5 bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-semibold">
-              ✅ Stai già usando DRIPADEL in modalità App installata!
-            </div>
-          `;
-        } else if (deferredInstallPrompt && !isInIframe) {
-          if (subtitle) subtitle.textContent = isAndroid ? "Android • Installazione rapida" : "PC Desktop • Installazione rapida";
-          directBox?.classList.remove("hidden");
-          stepsContainer.innerHTML = `
-            <div class="rounded-2xl p-3 bg-slate-900/80 border border-slate-700/80 text-slate-300">
-              In alternativa puoi usare il menu del browser (<strong class="text-white">⋮</strong>) → <strong class="text-white">Installa app / Aggiungi a schermata Home</strong>.
-            </div>
+        const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isIos) {
+          body.innerHTML = `
+            <p>Su <strong>iPhone / iPad (Safari)</strong>:</p>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li>Tocca l'icona <strong>Condividi</strong> (il quadrato con la freccia verso l'alto) nella barra in basso.</li>
+              <li>Scorri e tocca <strong>Aggiungi alla schermata Home</strong>.</li>
+              <li>Conferma toccando <strong>Aggiungi</strong> in alto a destra.</li>
+            </ol>
           `;
         } else {
-          directBox?.classList.add("hidden");
-          if (isIOS) {
-            if (subtitle) subtitle.textContent = "iPhone / iPad (Safari)";
-            stepsContainer.innerHTML = `
-              <div class="rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700 space-y-2">
-                <p class="font-extrabold text-sky-300">Come creare l'icona DRIPADEL su iPhone / iPad:</p>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-200">
-                  <li>Apri il sito con <strong>Safari</strong>.</li>
-                  <li>Tocca l'icona <strong>Condividi</strong> (il quadrato con la freccia verso l'alto <span class="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">⬆️</span> in basso o in alto).</li>
-                  <li>Scorri e tocca <strong>"Aggiungi alla schermata Home"</strong>.</li>
-                  <li>Tocca <strong>"Aggiungi"</strong> in alto a destra: troverai l'icona <strong>DRIPADEL</strong> insieme alle altre app!</li>
-                </ol>
-              </div>
-            `;
-          } else if (isAndroid) {
-            if (subtitle) subtitle.textContent = "Smartphone Android (Chrome)";
-            stepsContainer.innerHTML = `
-              <div class="rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700 space-y-2">
-                <p class="font-extrabold text-lime-300">Come creare l'icona DRIPADEL su Android:</p>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-200">
-                  <li>Apri il sito con <strong>Google Chrome</strong>.</li>
-                  <li>Tocca i <strong>tre puntini (⋮)</strong> in alto a destra.</li>
-                  <li>Seleziona <strong>"Installa app"</strong> oppure <strong>"Aggiungi a schermata Home"</strong>.</li>
-                  <li>Conferma: l'icona <strong>DRIPADEL</strong> apparirà subito sul telefono.</li>
-                </ol>
-              </div>
-            `;
-          } else {
-            if (subtitle) subtitle.textContent = "PC Windows / Mac (Chrome o Edge)";
-            stepsContainer.innerHTML = `
-              <div class="rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700 space-y-2">
-                <p class="font-extrabold text-lime-300">Come creare l'icona DRIPADEL sul Desktop del PC:</p>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-200">
-                  <li>Apri il sito pubblicato con <strong>Chrome</strong> o <strong>Microsoft Edge</strong>.</li>
-                  <li>Clicca sull'icona di installazione nella barra dell'indirizzo in alto a destra, oppure apri il menu <strong>(⋮)</strong> in alto a destra.</li>
-                  <li>Clicca su <strong>"Installa DRIPADEL"</strong> (oppure <strong>Trasmetti, salva e condividi → Crea scorciatoia</strong>).</li>
-                  <li>Troverai subito l'icona <strong>DRIPADEL</strong> sul Desktop del tuo PC!</li>
-                </ol>
-              </div>
-            `;
-          }
+          body.innerHTML = `
+            <p>Per installare <strong>DRIPADEL</strong> come applicazione sul tuo dispositivo:</p>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li>Apri il menu del browser (<strong>⋮</strong> in alto a destra su Chrome/Edge).</li>
+              <li>Seleziona <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.</li>
+            </ol>
+          `;
         }
-
         modal.classList.remove("hidden");
         modal.classList.add("flex");
       }
 
-      function closeInstallModal() {
-        const modal = document.getElementById("installModal");
-        if (modal) {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
+      function getMyBookingsMap() {
+        try {
+          const raw = localStorage.getItem(MY_BOOKINGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveMyBookingOwnership(matchId, slotIndex, fullName) {
+        try {
+          const map = getMyBookingsMap();
+          map[`${matchId}__${slotIndex}`] = normalizeName(fullName);
+          localStorage.setItem(MY_BOOKINGS_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function removeMyBookingOwnership(matchId, slotIndex) {
+        try {
+          const map = getMyBookingsMap();
+          delete map[`${matchId}__${slotIndex}`];
+          localStorage.setItem(MY_BOOKINGS_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function isOwnedByCurrentDevice(matchId, slotIndex, playerName) {
+        const map = getMyBookingsMap();
+        const savedNorm = map[`${matchId}__${slotIndex}`];
+        if (!savedNorm) return false;
+        return savedNorm === normalizeName(playerName);
+      }
+
+      function isTrustedAdminDevice() {
+        try {
+          return localStorage.getItem(ADMIN_DEVICE_KEY) === "1";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function setTrustedAdminDevice(enabled) {
+        try {
+          if (enabled) {
+            localStorage.setItem(ADMIN_DEVICE_KEY, "1");
+          } else {
+            localStorage.removeItem(ADMIN_DEVICE_KEY);
+          }
+        } catch (_) {}
+        updateAdminPushButtonUi();
+      }
+
+      function canReceiveAdminNotifications() {
+        return isAdmin || isTrustedAdminDevice();
+      }
+
+      function updateAdminPushButtonUi() {
+        const btn = document.getElementById("btnEnableAdminPush");
+        if (!btn) return;
+        const trusted = isTrustedAdminDevice();
+        const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+        if (trusted && (perm === "granted" || perm === "unsupported")) {
+          btn.textContent = "🔔 Dispositivo Admin Ricordato";
+          btn.className = "min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition cursor-pointer";
+        } else if (perm === "denied") {
+          btn.textContent = "🔕 Notifiche Browser Bloccate";
+          btn.className = "min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 transition cursor-pointer";
+        } else {
+          btn.textContent = "🔔 Attiva Notifiche Admin";
+          btn.className = "min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer";
+        }
+      }
+
+      function playAdminChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          [880, 1174.66].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.16);
+            gain.gain.setValueAtTime(0.001, now + i * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.16);
+            osc.stop(now + i * 0.16 + 0.36);
+          });
+        } catch (_) {}
+      }
+
+      function triggerAdminOnlyClosedAlert(alertObj) {
+        if (!canReceiveAdminNotifications() || !alertObj || !alertObj.id) return;
+        if (notifiedClosedAlertIds.has(alertObj.id)) return;
+        notifiedClosedAlertIds.add(alertObj.id);
+
+        playAdminChime();
+        showToast(`🔔 Admin: ${alertObj.subject}`, "info");
+
+        try {
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("DRIPADEL — Partita Chiusa (Admin)", {
+              body: alertObj.message || alertObj.subject,
+              tag: alertObj.id
+            });
+          }
+        } catch (_) {}
+      }
+
+      async function requestAdminPushPermission() {
+        setTrustedAdminDevice(true);
+        if (!("Notification" in window)) {
+          showToast("Dispositivo Admin memorizzato! Riceverai avvisi sonori e visivi anche senza inserire il PIN.", "success");
+          return;
+        }
+        try {
+          const res = await Notification.requestPermission();
+          updateAdminPushButtonUi();
+          if (res === "granted") {
+            playAdminChime();
+            showToast("Dispositivo Admin ricordato! Riceverai notifiche alla chiusura di ogni partita anche senza inserire il PIN.", "success");
+          } else {
+            showToast("Dispositivo Admin memorizzato con avviso sonoro/visivo interno (consenti le notifiche nelle impostazioni del browser per i banner esterni).", "info");
+          }
+        } catch (_) {
+          updateAdminPushButtonUi();
         }
       }
 
@@ -1072,6 +1141,8 @@
           return;
         }
 
+        const prevFirstAlertId = state.adminAlerts && state.adminAlerts[0] ? state.adminAlerts[0].id : null;
+
         const comparable = JSON.stringify({
           adminPin: normalized.adminPin,
           matches: normalized.matches,
@@ -1104,6 +1175,11 @@
         renderChat();
         renderAdminAlerts();
         renderAdminClosedCourtControls();
+
+        const newestAlert = state.adminAlerts && state.adminAlerts[0];
+        if (newestAlert && newestAlert.id !== prevFirstAlertId) {
+          triggerAdminOnlyClosedAlert(newestAlert);
+        }
       }
 
       async function syncStateToCloud() {
@@ -1258,6 +1334,11 @@
           } else {
             state = seed;
           }
+          if (Array.isArray(state.adminAlerts)) {
+            state.adminAlerts.forEach(a => {
+              if (a && a.id) notifiedClosedAlertIds.add(a.id);
+            });
+          }
         } catch (_) {
           state = seed;
           state.updatedAt = 0;
@@ -1360,6 +1441,8 @@
           errorDetail: ""
         };
 
+        notifiedClosedAlertIds.add(alertEntry.id);
+
         if (EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
           const templateParams = {
             to_email: NOTIFICATION_EMAIL,
@@ -1414,10 +1497,13 @@
         updateEmailSyncBadge();
         renderAdminAlerts();
 
-        if (alertEntry.sentViaEmailJs) {
-          showToast(`Evento completo (${filledCount}/${maxSlots})! Mail inviata a ${NOTIFICATION_EMAIL}. Ricorda di prenotare il campo.`, "success");
-        } else {
-          showToast(`Evento completo (${filledCount}/${maxSlots})! Avviso salvato in Admin (${alertEntry.errorDetail || "controlla EmailJS"}).`, "error");
+        if (canReceiveAdminNotifications()) {
+          playAdminChime();
+          if (alertEntry.sentViaEmailJs) {
+            showToast(`Admin: Evento completo (${filledCount}/${maxSlots})! Mail inviata a ${NOTIFICATION_EMAIL}.`, "success");
+          } else {
+            showToast(`Admin: Evento completo (${filledCount}/${maxSlots})! Avviso salvato in Admin.`, "info");
+          }
         }
       }
 
@@ -1460,8 +1546,7 @@
           const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
           const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
 
-          return `
-            <button
+          return `<button
               type="button"
               data-date="${iso}"
               class="day-tab p-2.5 sm:p-3 rounded-2xl text-left transition border flex flex-col justify-between min-h-[72px] cursor-pointer ${
@@ -1477,8 +1562,7 @@
                 }">${dayMatchesCount}</span>
               </div>
               <span class="text-xs sm:text-sm font-bold mt-1 ${isSelected ? "text-slate-950" : "text-white"}">${escapeHtml(info.dayMonth)}</span>
-            </button>
-          `;
+            </button>`;
         }).join("");
 
         container.querySelectorAll("[data-date]").forEach(btn => {
@@ -1516,6 +1600,7 @@
           const isFull = filled >= maxSlots;
           const isCourtConfirmed = Boolean(isFull && match.courtConfirmed);
           const lockedBy8h = !isAdmin && canCancelWithin8Hours(match);
+          const lockedByClosed = !isAdmin && isFull;
 
           const badgeColor = match.type === "quadrangolare"
             ? "bg-amber-400/20 text-amber-300 border-amber-400/30"
@@ -1528,25 +1613,31 @@
           const slotsHtml = players.map((player, idx) => {
             const occupied = player.trim() !== "";
             if (occupied) {
-              return `
-                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80">
+              const ownedLocally = isOwnedByCurrentDevice(match.id, idx, player);
+              let actionHtml = "";
+
+              if (isAdmin) {
+                actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition flex-shrink-0 cursor-pointer">Libera</button>`;
+              } else if (lockedByClosed) {
+                actionHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex-shrink-0" title="Partita chiusa: disdetta non consentita">Chiusa</span>`;
+              } else if (lockedBy8h) {
+                actionHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0" title="Disdetta bloccata entro 8 ore">Bloccato &lt;8h</span>`;
+              } else if (ownedLocally) {
+                actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 transition flex-shrink-0 cursor-pointer">Disdici</button>`;
+              } else {
+                actionHtml = `<button type="button" data-verify-cancel-match="${match.id}" data-verify-cancel-slot="${idx}" title="Sei tu questo giocatore su un altro dispositivo? Verifica Nome e Cognome per disdire" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 border border-slate-600/70 transition flex-shrink-0 cursor-pointer">È il mio posto</button>`;
+              }
+
+              return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border ${ownedLocally && !isAdmin ? "border-lime-400/45" : "border-slate-700/80"}">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-300 text-[11px] font-extrabold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
                     <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player)}</span>
                   </div>
-                  ${
-                    lockedBy8h
-                      ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0" title="Disdetta bloccata entro 8 ore">Bloccato &lt;8h</span>`
-                      : `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition flex-shrink-0 cursor-pointer">
-                          Disdici
-                        </button>`
-                  }
-                </div>
-              `;
+                  ${actionHtml}
+                </div>`;
             }
 
-            return `
-              <button
+            return `<button
                 type="button"
                 data-book-match="${match.id}"
                 data-book-slot="${idx}"
@@ -1557,12 +1648,10 @@
                   <span class="text-xs sm:text-sm font-semibold text-slate-300 group-hover:text-lime-300 transition">Posto libero — Segnati</span>
                 </div>
                 <span class="text-xs font-extrabold text-lime-400">+</span>
-              </button>
-            `;
+              </button>`;
           }).join("");
 
-          return `
-            <article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+          return `<article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -1612,8 +1701,7 @@
                       </div>`
                 }
               </div>
-            </article>
-          `;
+            </article>`;
         }).join("");
 
         grid.querySelectorAll("[data-book-match]").forEach(btn => {
@@ -1624,7 +1712,13 @@
 
         grid.querySelectorAll("[data-cancel-match]").forEach(btn => {
           btn.addEventListener("click", () => {
-            handleCancelSlot(btn.getAttribute("data-cancel-match"), Number(btn.getAttribute("data-cancel-slot")));
+            handleCancelSlot(btn.getAttribute("data-cancel-match"), Number(btn.getAttribute("data-cancel-slot")), false);
+          });
+        });
+
+        grid.querySelectorAll("[data-verify-cancel-match]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openCancelVerifyModal(btn.getAttribute("data-verify-cancel-match"), Number(btn.getAttribute("data-verify-cancel-slot")));
           });
         });
 
@@ -1719,7 +1813,12 @@
           }
         }
 
-        match.players[pendingBookTarget.slotIndex] = fullName;
+        const targetMatchId = pendingBookTarget.matchId;
+        const targetSlotIdx = pendingBookTarget.slotIndex;
+
+        match.players[targetSlotIdx] = fullName;
+        saveMyBookingOwnership(targetMatchId, targetSlotIdx, fullName);
+
         const filledCount = match.players.filter(p => String(p || "").trim() !== "").length;
         if (filledCount < maxSlots) {
           match.courtConfirmed = false;
@@ -1731,26 +1830,113 @@
         renderMatches();
         renderAdminClosedCourtControls();
 
+        showToast(`Prenotazione confermata per ${fullName}!`, "success");
+
         if (filledCount >= maxSlots) {
           sendClosedCourtEmail(match, fullName, filledCount, maxSlots);
-        } else {
-          showToast(`Prenotazione confermata per ${fullName}!`, "success");
         }
       }
 
-      function handleCancelSlot(matchId, slotIndex) {
+      function openCancelVerifyModal(matchId, slotIndex) {
         const match = state.matches[matchId];
         if (!match || !Array.isArray(match.players)) return;
-        const player = match.players[slotIndex] || "";
-        if (!player.trim()) return;
+        const occupant = String(match.players[slotIndex] || "").trim();
+        if (!occupant) return;
+
+        if (!isAdmin && isMatchClosed(match)) {
+          showToast("La partita è già chiusa (posti completi): non è più possibile disdire.", "error");
+          return;
+        }
 
         if (!isAdmin && canCancelWithin8Hours(match)) {
           showToast("Disdetta bloccata entro 8 ore dall'evento. Contatta il Centro Sportivo.", "error");
           return;
         }
 
+        pendingCancelVerifyTarget = { matchId, slotIndex };
+        const modal = document.getElementById("cancelVerifyModal");
+        const subtitle = document.getElementById("cancelVerifySubtitle");
+        const err = document.getElementById("cancelVerifyError");
+        const firstInput = document.getElementById("cancelFirstName");
+        const lastInput = document.getElementById("cancelLastName");
+
+        if (subtitle) subtitle.textContent = `${formatTypeLabel(match.type)} • ${match.date} ${match.time} • Posto #${slotIndex + 1}`;
+        if (err) {
+          err.textContent = "";
+          err.classList.add("hidden");
+        }
+        if (firstInput) firstInput.value = "";
+        if (lastInput) lastInput.value = "";
+
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          setTimeout(() => firstInput && firstInput.focus(), 40);
+        }
+      }
+
+      function closeCancelVerifyModal() {
+        pendingCancelVerifyTarget = null;
+        const modal = document.getElementById("cancelVerifyModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      }
+
+      function handleCancelVerifySubmit(e) {
+        e.preventDefault();
+        if (!pendingCancelVerifyTarget) return;
+
+        const { matchId, slotIndex } = pendingCancelVerifyTarget;
+        const match = state.matches[matchId];
+        if (!match || !Array.isArray(match.players)) {
+          closeCancelVerifyModal();
+          return;
+        }
+
+        const occupant = String(match.players[slotIndex] || "").trim();
+        const firstName = String(document.getElementById("cancelFirstName")?.value || "").trim().replace(/\s+/g, " ");
+        const lastName = String(document.getElementById("cancelLastName")?.value || "").trim().replace(/\s+/g, " ");
+        const typedFull = `${firstName} ${lastName}`;
+
+        if (normalizeName(typedFull) !== normalizeName(occupant)) {
+          const err = document.getElementById("cancelVerifyError");
+          if (err) {
+            err.textContent = "Nome e Cognome non corrispondono al giocatore iscritto in questo posto.";
+            err.classList.remove("hidden");
+          }
+          return;
+        }
+
+        closeCancelVerifyModal();
+        handleCancelSlot(matchId, slotIndex, true);
+      }
+
+      function handleCancelSlot(matchId, slotIndex, verifiedByName = false) {
+        const match = state.matches[matchId];
+        if (!match || !Array.isArray(match.players)) return;
+        const player = match.players[slotIndex] || "";
+        if (!player.trim()) return;
+
+        if (!isAdmin && isMatchClosed(match)) {
+          showToast("La partita è già chiusa (posti completi): non è più possibile disdire.", "error");
+          return;
+        }
+
+        if (!isAdmin && canCancelWithin8Hours(match)) {
+          showToast("Disdetta bloccata entro 8 ore dall'evento. Contatta il Centro Sportivo.", "error");
+          return;
+        }
+
+        if (!isAdmin && !verifiedByName && !isOwnedByCurrentDevice(matchId, slotIndex, player)) {
+          openCancelVerifyModal(matchId, slotIndex);
+          return;
+        }
+
         match.players[slotIndex] = "";
         match.courtConfirmed = false;
+        removeMyBookingOwnership(matchId, slotIndex);
         saveState();
         renderDayTabs();
         renderMatches();
@@ -1784,8 +1970,7 @@
         container.innerHTML = closedMatches.map(match => {
           const maxSlots = getMaxSlots(match.type);
           const isConfirmed = Boolean(match.courtConfirmed);
-          return `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-3.5 border ${
+          return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-3.5 border ${
               isConfirmed
                 ? "bg-emerald-950/50 border-emerald-400/40"
                 : "bg-amber-950/60 border-amber-400/50"
@@ -1814,15 +1999,14 @@
                 ${
                   isConfirmed
                     ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
-                        ✅ Evento Chiuso &amp; Campo Prenotato
+                        ✅ Evento Chiuso & Campo Prenotato
                       </span>`
                     : `<button type="button" data-confirm-court="${match.id}" class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow-lg transition cursor-pointer">
-                        Conferma Evento Chiuso &amp; Campo Prenotato
+                        Conferma Evento Chiuso & Campo Prenotato
                       </button>`
                 }
               </div>
-            </div>
-          `;
+            </div>`;
         }).join("");
 
         container.querySelectorAll("[data-confirm-court]").forEach(btn => {
@@ -1972,6 +2156,7 @@
         if (panel) panel.classList.toggle("hidden", !isAdmin);
         if (btnLabel) btnLabel.textContent = isAdmin ? "Admin Attivo" : "Area Admin";
         if (btnIcon) btnIcon.textContent = isAdmin ? "🔓" : "🔒";
+        updateAdminPushButtonUi();
         updateEmailSyncBadge();
         renderMatches();
         renderChat();
@@ -2025,8 +2210,7 @@
           list.innerHTML = `<p class="text-xs text-slate-400">Nessun avviso di chiusura registrato finora.</p>`;
           return;
         }
-        list.innerHTML = state.adminAlerts.map(al => `
-          <div class="rounded-xl p-3 bg-slate-950/70 border border-slate-800 text-xs space-y-1">
+        list.innerHTML = state.adminAlerts.map(al => `<div class="rounded-xl p-3 bg-slate-950/70 border border-slate-800 text-xs space-y-1">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-extrabold text-sky-300">${escapeHtml(al.subject)}</span>
               <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
@@ -2039,8 +2223,7 @@
               <span class="text-[11px] text-slate-400">${escapeHtml(al.timestamp)}</span>
             </div>
             <p class="text-slate-300 whitespace-pre-line">${escapeHtml(al.message)}</p>
-          </div>
-        `).join("");
+          </div>`).join("");
       }
 
       function renderChat() {
@@ -2050,8 +2233,7 @@
           container.innerHTML = `<p class="text-xs text-slate-400">Nessun messaggio in bacheca. Scrivi il primo!</p>`;
           return;
         }
-        container.innerHTML = state.chat.map(msg => `
-          <div class="rounded-2xl p-3 bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-3">
+        container.innerHTML = state.chat.map(msg => `<div class="rounded-2xl p-3 bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-extrabold text-lime-300">${escapeHtml(msg.author)}</span>
@@ -2064,8 +2246,7 @@
                 ? `<button type="button" data-del-chat="${msg.id}" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/30 flex-shrink-0 cursor-pointer">Elimina</button>`
                 : ""
             }
-          </div>
-        `).join("");
+          </div>`).join("");
 
         container.querySelectorAll("[data-del-chat]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2082,34 +2263,20 @@
           document.getElementById("toastBanner")?.classList.add("hidden");
         });
 
-        document.getElementById("btnInstallApp")?.addEventListener("click", () => {
-          openInstallModal();
+        document.getElementById("btnInstallApp")?.addEventListener("click", handleInstallAppClick);
+        document.getElementById("closeInstallHelpModal")?.addEventListener("click", () => {
+          const m = document.getElementById("installHelpModal");
+          if (m) {
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+          }
         });
-        document.getElementById("closeInstallModal")?.addEventListener("click", closeInstallModal);
-        document.getElementById("cancelInstallModal")?.addEventListener("click", closeInstallModal);
-        document.getElementById("btnConfirmNativeInstall")?.addEventListener("click", async () => {
-          if (!deferredInstallPrompt) return;
-          try {
-            deferredInstallPrompt.prompt();
-            const choice = await deferredInstallPrompt.userChoice;
-            if (choice && choice.outcome === "accepted") {
-              showToast("Installazione di DRIPADEL avviata!", "success");
-            }
-          } catch (_) {}
-          deferredInstallPrompt = null;
-          closeInstallModal();
-        });
-
-        window.addEventListener("beforeinstallprompt", (e) => {
-          e.preventDefault();
-          deferredInstallPrompt = e;
-          const lbl = document.getElementById("installBtnLabel");
-          if (lbl) lbl.textContent = "Installa App";
-        });
-
-        window.addEventListener("appinstalled", () => {
-          deferredInstallPrompt = null;
-          showToast("DRIPADEL installata sul dispositivo!", "success");
+        document.getElementById("okInstallHelpModal")?.addEventListener("click", () => {
+          const m = document.getElementById("installHelpModal");
+          if (m) {
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+          }
         });
 
         document.querySelectorAll(".filter-btn").forEach(btn => {
@@ -2150,6 +2317,8 @@
           showToast("PIN Amministratore aggiornato.", "success");
         });
 
+        document.getElementById("btnEnableAdminPush")?.addEventListener("click", requestAdminPushPermission);
+
         document.getElementById("btnTestMail")?.addEventListener("click", () => {
           sendClosedCourtEmail(
             { date: state.selectedDate, time: "20:00", court: "Campo 1", type: "partita", players: ["Test 1", "Test 2", "Test 3", "Test 4"] },
@@ -2168,6 +2337,10 @@
         document.getElementById("closeBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("cancelBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("bookForm")?.addEventListener("submit", handleBookSubmit);
+
+        document.getElementById("closeCancelVerifyModal")?.addEventListener("click", closeCancelVerifyModal);
+        document.getElementById("abortCancelVerifyModal")?.addEventListener("click", closeCancelVerifyModal);
+        document.getElementById("cancelVerifyForm")?.addEventListener("submit", handleCancelVerifySubmit);
 
         document.getElementById("btnOpenNewMatch")?.addEventListener("click", () => openMatchModal(null));
         document.getElementById("closeMatchModal")?.addEventListener("click", closeMatchModal);
@@ -2236,10 +2409,11 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        setupPwaAssets();
+        setupPwaInstallSupport();
         initEmailJsClient();
         loadState();
         updateDeviceBadge();
+        updateAdminPushButtonUi();
         updateEmailSyncBadge();
         syncFilterButtons();
         bindEvents();
