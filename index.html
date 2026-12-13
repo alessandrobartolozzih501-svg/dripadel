@@ -389,59 +389,6 @@
     </div>
   </div>
 
-  <!-- Modale Verifica Identità per Disdetta da Altro Dispositivo -->
-  <div id="cancelVerifyModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-rose-400/40 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Verifica Identità Giocatore</span>
-          <h3 class="text-lg font-black text-white mt-0.5">Conferma Disdetta Posto</h3>
-          <p id="cancelVerifySubtitle" class="text-xs text-slate-300 mt-0.5"></p>
-        </div>
-        <button id="closeCancelVerifyModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
-      </div>
-
-      <div id="cancelVerifyError" class="hidden rounded-2xl px-3.5 py-2.5 bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-bold"></div>
-
-      <form id="cancelVerifyForm" class="space-y-3.5">
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Per evitare disdette accidentali sul posto di altri giocatori, inserisci esattamente <strong>Nome e Cognome</strong> del posto da liberare:
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="cancelFirstName" class="block text-xs font-bold text-slate-200 mb-1">Nome *</label>
-            <input
-              id="cancelFirstName"
-              type="text"
-              required
-              placeholder="Il tuo Nome"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
-            />
-          </div>
-          <div>
-            <label for="cancelLastName" class="block text-xs font-bold text-slate-200 mb-1">Cognome *</label>
-            <input
-              id="cancelLastName"
-              type="text"
-              required
-              placeholder="Il tuo Cognome"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
-            />
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" id="abortCancelVerifyModal" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
-            Annulla
-          </button>
-          <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-500 hover:bg-rose-400 text-white shadow cursor-pointer">
-            Conferma Disdetta
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Modale Crea / Modifica Evento -->
   <div id="matchModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl border-amber-400/40 space-y-4 my-auto">
@@ -622,8 +569,8 @@
 
       let isAdmin = false;
       let pendingBookTarget = null;
-      let pendingCancelVerifyTarget = null;
       let editingMatchId = null;
+      let adminShowAllDays = true;
       let deferredInstallPrompt = null;
       let lastEmailSyncStatus = `Pronto per invio a ${NOTIFICATION_EMAIL}`;
       let lastCloudSyncStatus = "Connessione al database in corso...";
@@ -1525,216 +1472,6 @@
         });
       }
 
-      function renderDayTabs() {
-        const container = document.getElementById("dayTabs");
-        const subtitle = document.getElementById("selectedDateSubtitle");
-        if (!container) return;
-
-        const days = getNext7Days();
-        if (!days.includes(state.selectedDate)) {
-          state.selectedDate = days[0];
-        }
-
-        const activeInfo = formatItalianDateLabel(state.selectedDate);
-        if (subtitle) {
-          subtitle.textContent = `Giorno selezionato: ${activeInfo.full}`;
-        }
-
-        container.innerHTML = days.map((iso, idx) => {
-          const info = formatItalianDateLabel(iso);
-          const isSelected = iso === state.selectedDate;
-          const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
-          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
-
-          return `<button
-              type="button"
-              data-date="${iso}"
-              class="day-tab p-2.5 sm:p-3 rounded-2xl text-left transition border flex flex-col justify-between min-h-[72px] cursor-pointer ${
-                isSelected
-                  ? "bg-lime-400 text-slate-950 border-lime-300 shadow-lg scale-[1.01]"
-                  : "bg-slate-900/75 hover:bg-slate-800/90 text-slate-100 border-slate-700/70"
-              }"
-            >
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-extrabold uppercase tracking-wide ${isSelected ? "text-slate-950" : "text-lime-300"}">${escapeHtml(dayLabel)}</span>
-                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
-                  isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-slate-300"
-                }">${dayMatchesCount}</span>
-              </div>
-              <span class="text-xs sm:text-sm font-bold mt-1 ${isSelected ? "text-slate-950" : "text-white"}">${escapeHtml(info.dayMonth)}</span>
-            </button>`;
-        }).join("");
-
-        container.querySelectorAll("[data-date]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            state.selectedDate = btn.getAttribute("data-date");
-            saveState(false);
-            renderDayTabs();
-            renderMatches();
-          });
-        });
-      }
-
-      function renderMatches() {
-        const grid = document.getElementById("matchesGrid");
-        const emptyState = document.getElementById("emptyState");
-        if (!grid || !emptyState) return;
-
-        const list = Object.values(state.matches)
-          .filter(m => m.date === state.selectedDate)
-          .filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter)
-          .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
-
-        if (!list.length) {
-          grid.innerHTML = "";
-          emptyState.classList.remove("hidden");
-          return;
-        }
-
-        emptyState.classList.add("hidden");
-
-        grid.innerHTML = list.map(match => {
-          const maxSlots = getMaxSlots(match.type);
-          const players = Array.from({ length: maxSlots }, (_, i) => (match.players && match.players[i]) ? String(match.players[i]) : "");
-          const filled = players.filter(p => p.trim() !== "").length;
-          const isFull = filled >= maxSlots;
-          const isCourtConfirmed = Boolean(isFull && match.courtConfirmed);
-          const lockedBy8h = !isAdmin && canCancelWithin8Hours(match);
-          const lockedByClosed = !isAdmin && isFull;
-
-          const badgeColor = match.type === "quadrangolare"
-            ? "bg-amber-400/20 text-amber-300 border-amber-400/30"
-            : match.type === "lezione"
-              ? "bg-purple-400/20 text-purple-300 border-purple-400/30"
-              : match.type === "lezione_partita"
-                ? "bg-sky-400/20 text-sky-300 border-sky-400/30"
-                : "bg-lime-400/20 text-lime-300 border-lime-400/30";
-
-          const slotsHtml = players.map((player, idx) => {
-            const occupied = player.trim() !== "";
-            if (occupied) {
-              const ownedLocally = isOwnedByCurrentDevice(match.id, idx, player);
-              let actionHtml = "";
-
-              if (isAdmin) {
-                actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition flex-shrink-0 cursor-pointer">Libera</button>`;
-              } else if (lockedByClosed) {
-                actionHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex-shrink-0" title="Partita chiusa: disdetta non consentita">Chiusa</span>`;
-              } else if (lockedBy8h) {
-                actionHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0" title="Disdetta bloccata entro 8 ore">Bloccato &lt;8h</span>`;
-              } else if (ownedLocally) {
-                actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 transition flex-shrink-0 cursor-pointer">Disdici</button>`;
-              } else {
-                actionHtml = `<button type="button" data-verify-cancel-match="${match.id}" data-verify-cancel-slot="${idx}" title="Sei tu questo giocatore su un altro dispositivo? Verifica Nome e Cognome per disdire" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-slate-700/60 hover:bg-slate-700 text-slate-300 border border-slate-600/70 transition flex-shrink-0 cursor-pointer">È il mio posto</button>`;
-              }
-
-              return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border ${ownedLocally && !isAdmin ? "border-lime-400/45" : "border-slate-700/80"}">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-300 text-[11px] font-extrabold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
-                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player)}</span>
-                  </div>
-                  ${actionHtml}
-                </div>`;
-            }
-
-            return `<button
-                type="button"
-                data-book-match="${match.id}"
-                data-book-slot="${idx}"
-                class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/60 hover:bg-lime-400/15 border border-dashed border-slate-600 hover:border-lime-400 text-left transition group cursor-pointer"
-              >
-                <div class="flex items-center gap-2">
-                  <span class="w-5 h-5 rounded-full bg-slate-800 group-hover:bg-lime-400 group-hover:text-slate-950 text-slate-300 text-[11px] font-extrabold flex items-center justify-center transition">${idx + 1}</span>
-                  <span class="text-xs sm:text-sm font-semibold text-slate-300 group-hover:text-lime-300 transition">Posto libero — Segnati</span>
-                </div>
-                <span class="text-xs font-extrabold text-lime-400">+</span>
-              </button>`;
-          }).join("");
-
-          return `<article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
-              <div class="space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeColor}">
-                        ${escapeHtml(formatTypeLabel(match.type))}
-                      </span>
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
-                        ${escapeHtml(match.court)}
-                      </span>
-                    </div>
-                    <h3 class="text-xl font-black text-white mt-1.5">${escapeHtml(match.time)}</h3>
-                    <p class="text-xs text-slate-300">${escapeHtml(match.level || "Evento aperto")}</p>
-                  </div>
-
-                  <div class="text-right flex-shrink-0">
-                    <span class="inline-block px-2.5 py-1 rounded-xl text-xs font-black ${
-                      isFull
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                        : "bg-sky-500/15 text-sky-300 border border-sky-400/30"
-                    }">
-                      ${filled}/${maxSlots} posti
-                    </span>
-                    ${
-                      isAdmin
-                        ? `<div class="mt-1.5 flex items-center justify-end gap-1">
-                            <button type="button" data-edit-match="${match.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 cursor-pointer">Modifica</button>
-                            <button type="button" data-delete-match="${match.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 cursor-pointer">Elimina</button>
-                          </div>`
-                        : ""
-                    }
-                  </div>
-                </div>
-
-                <div class="space-y-2">${slotsHtml}</div>
-              </div>
-
-              <div class="pt-2 border-t border-slate-800/80">
-                ${
-                  isCourtConfirmed
-                    ? `<div class="rounded-xl px-3 py-2 bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-between gap-2">
-                        <span>✅ Campo Confermato</span>
-                        <span class="text-[11px] font-bold text-emerald-300">${escapeHtml(match.court)}</span>
-                      </div>`
-                    : `<div class="rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-400/30 text-amber-200 text-[11px] sm:text-xs font-semibold leading-snug">
-                        ⚠️ Il campo non sarà garantito finché non si chiudono i posti.
-                      </div>`
-                }
-              </div>
-            </article>`;
-        }).join("");
-
-        grid.querySelectorAll("[data-book-match]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            openBookModal(btn.getAttribute("data-book-match"), Number(btn.getAttribute("data-book-slot")));
-          });
-        });
-
-        grid.querySelectorAll("[data-cancel-match]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            handleCancelSlot(btn.getAttribute("data-cancel-match"), Number(btn.getAttribute("data-cancel-slot")), false);
-          });
-        });
-
-        grid.querySelectorAll("[data-verify-cancel-match]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            openCancelVerifyModal(btn.getAttribute("data-verify-cancel-match"), Number(btn.getAttribute("data-verify-cancel-slot")));
-          });
-        });
-
-        grid.querySelectorAll("[data-edit-match]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            openMatchModal(btn.getAttribute("data-edit-match"));
-          });
-        });
-
-        grid.querySelectorAll("[data-delete-match]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            handleDeleteMatch(btn.getAttribute("data-delete-match"));
-          });
-        });
-      }
-
       function openBookModal(matchId, slotIndex) {
         const match = state.matches[matchId];
         if (!match) return;
@@ -1837,83 +1574,7 @@
         }
       }
 
-      function openCancelVerifyModal(matchId, slotIndex) {
-        const match = state.matches[matchId];
-        if (!match || !Array.isArray(match.players)) return;
-        const occupant = String(match.players[slotIndex] || "").trim();
-        if (!occupant) return;
-
-        if (!isAdmin && isMatchClosed(match)) {
-          showToast("La partita è già chiusa (posti completi): non è più possibile disdire.", "error");
-          return;
-        }
-
-        if (!isAdmin && canCancelWithin8Hours(match)) {
-          showToast("Disdetta bloccata entro 8 ore dall'evento. Contatta il Centro Sportivo.", "error");
-          return;
-        }
-
-        pendingCancelVerifyTarget = { matchId, slotIndex };
-        const modal = document.getElementById("cancelVerifyModal");
-        const subtitle = document.getElementById("cancelVerifySubtitle");
-        const err = document.getElementById("cancelVerifyError");
-        const firstInput = document.getElementById("cancelFirstName");
-        const lastInput = document.getElementById("cancelLastName");
-
-        if (subtitle) subtitle.textContent = `${formatTypeLabel(match.type)} • ${match.date} ${match.time} • Posto #${slotIndex + 1}`;
-        if (err) {
-          err.textContent = "";
-          err.classList.add("hidden");
-        }
-        if (firstInput) firstInput.value = "";
-        if (lastInput) lastInput.value = "";
-
-        if (modal) {
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-          setTimeout(() => firstInput && firstInput.focus(), 40);
-        }
-      }
-
-      function closeCancelVerifyModal() {
-        pendingCancelVerifyTarget = null;
-        const modal = document.getElementById("cancelVerifyModal");
-        if (modal) {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-        }
-      }
-
-      function handleCancelVerifySubmit(e) {
-        e.preventDefault();
-        if (!pendingCancelVerifyTarget) return;
-
-        const { matchId, slotIndex } = pendingCancelVerifyTarget;
-        const match = state.matches[matchId];
-        if (!match || !Array.isArray(match.players)) {
-          closeCancelVerifyModal();
-          return;
-        }
-
-        const occupant = String(match.players[slotIndex] || "").trim();
-        const firstName = String(document.getElementById("cancelFirstName")?.value || "").trim().replace(/\s+/g, " ");
-        const lastName = String(document.getElementById("cancelLastName")?.value || "").trim().replace(/\s+/g, " ");
-        const typedFull = `${firstName} ${lastName}`;
-
-        if (normalizeName(typedFull) !== normalizeName(occupant)) {
-          const err = document.getElementById("cancelVerifyError");
-          if (err) {
-            err.textContent = "Nome e Cognome non corrispondono al giocatore iscritto in questo posto.";
-            err.classList.remove("hidden");
-          }
-          return;
-        }
-
-        closeCancelVerifyModal();
-        handleCancelSlot(matchId, slotIndex, true);
-      }
-
-      function handleCancelSlot(matchId, slotIndex, verifiedByName = false) {
+      function handleCancelSlot(matchId, slotIndex) {
         const match = state.matches[matchId];
         if (!match || !Array.isArray(match.players)) return;
         const player = match.players[slotIndex] || "";
@@ -1929,8 +1590,8 @@
           return;
         }
 
-        if (!isAdmin && !verifiedByName && !isOwnedByCurrentDevice(matchId, slotIndex, player)) {
-          openCancelVerifyModal(matchId, slotIndex);
+        if (!isAdmin && !isOwnedByCurrentDevice(matchId, slotIndex, player)) {
+          showToast("Puoi disdire solo il tuo posto dal dispositivo con cui hai prenotato. Per modifiche contatta la segreteria.", "error");
           return;
         }
 
@@ -2012,6 +1673,240 @@
         container.querySelectorAll("[data-confirm-court]").forEach(btn => {
           btn.addEventListener("click", () => {
             confirmClosedMatchCourt(btn.getAttribute("data-confirm-court"));
+          });
+        });
+      }
+
+      function renderDayTabs() {
+        const container = document.getElementById("dayTabs");
+        const subtitle = document.getElementById("selectedDateSubtitle");
+        if (!container) return;
+
+        const days = getNext7Days();
+        if (!days.includes(state.selectedDate)) {
+          state.selectedDate = days[0];
+        }
+
+        const activeInfo = formatItalianDateLabel(state.selectedDate);
+        if (subtitle) {
+          if (isAdmin && adminShowAllDays) {
+            subtitle.innerHTML = `Vista Admin: <strong>Tutti i 7 giorni della settimana</strong> • <button type="button" id="btnSwitchSingleDay" class="underline text-amber-300 hover:text-amber-200 font-bold cursor-pointer">Filtra per singolo giorno</button>`;
+          } else if (isAdmin) {
+            subtitle.innerHTML = `Giorno selezionato: ${escapeHtml(activeInfo.full)} • <button type="button" id="btnSwitchAllDays" class="underline text-amber-300 hover:text-amber-200 font-bold cursor-pointer">Mostra tutti i 7 giorni</button>`;
+          } else {
+            subtitle.textContent = `Giorno selezionato: ${activeInfo.full}`;
+          }
+          document.getElementById("btnSwitchSingleDay")?.addEventListener("click", () => {
+            adminShowAllDays = false;
+            renderDayTabs();
+            renderMatches();
+          });
+          document.getElementById("btnSwitchAllDays")?.addEventListener("click", () => {
+            adminShowAllDays = true;
+            renderDayTabs();
+            renderMatches();
+          });
+        }
+
+        container.innerHTML = days.map((iso, idx) => {
+          const info = formatItalianDateLabel(iso);
+          const isSelected = !(isAdmin && adminShowAllDays) && iso === state.selectedDate;
+          const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
+          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
+
+          return `<button
+              type="button"
+              data-date="${iso}"
+              class="day-tab p-2.5 sm:p-3 rounded-2xl text-left transition border flex flex-col justify-between min-h-[72px] cursor-pointer ${
+                isSelected
+                  ? "bg-lime-400 text-slate-950 border-lime-300 shadow-lg scale-[1.01]"
+                  : "bg-slate-900/75 hover:bg-slate-800/90 text-slate-100 border-slate-700/70"
+              }"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold uppercase tracking-wide ${isSelected ? "text-slate-950" : "text-lime-300"}">${escapeHtml(dayLabel)}</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
+                  isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-slate-300"
+                }">${dayMatchesCount}</span>
+              </div>
+              <span class="text-xs sm:text-sm font-bold mt-1 ${isSelected ? "text-slate-950" : "text-white"}">${escapeHtml(info.dayMonth)}</span>
+            </button>`;
+        }).join("");
+
+        container.querySelectorAll("[data-date]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedDate = btn.getAttribute("data-date");
+            if (isAdmin) {
+              adminShowAllDays = false;
+            }
+            saveState(false);
+            renderDayTabs();
+            renderMatches();
+          });
+        });
+      }
+
+      function renderMatches() {
+        const grid = document.getElementById("matchesGrid");
+        const emptyState = document.getElementById("emptyState");
+        if (!grid || !emptyState) return;
+
+        const days7 = getNext7Days();
+        const showAllWeekForAdmin = isAdmin && adminShowAllDays;
+
+        const list = Object.values(state.matches)
+          .filter(m => showAllWeekForAdmin ? days7.includes(m.date) : m.date === state.selectedDate)
+          .filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter)
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        if (!list.length) {
+          grid.innerHTML = "";
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        emptyState.classList.add("hidden");
+
+        grid.innerHTML = list.map(match => {
+          const maxSlots = getMaxSlots(match.type);
+          const players = Array.from({ length: maxSlots }, (_, i) => (match.players && match.players[i]) ? String(match.players[i]) : "");
+          const filled = players.filter(p => p.trim() !== "").length;
+          const isFull = filled >= maxSlots;
+          const isCourtConfirmed = Boolean(isFull && match.courtConfirmed);
+          const lockedBy8h = !isAdmin && canCancelWithin8Hours(match);
+          const lockedByClosed = !isAdmin && isFull;
+          const dateLabelInfo = formatItalianDateLabel(match.date);
+
+          const badgeColor = match.type === "quadrangolare"
+            ? "bg-amber-400/20 text-amber-300 border-amber-400/30"
+            : match.type === "lezione"
+              ? "bg-purple-400/20 text-purple-300 border-purple-400/30"
+              : match.type === "lezione_partita"
+                ? "bg-sky-400/20 text-sky-300 border-sky-400/30"
+                : "bg-lime-400/20 text-lime-300 border-lime-400/30";
+
+          const slotsHtml = players.map((player, idx) => {
+            const occupied = player.trim() !== "";
+            if (occupied) {
+              const ownedLocally = isOwnedByCurrentDevice(match.id, idx, player);
+              let actionHtml = "";
+
+              if (isAdmin) {
+                actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition flex-shrink-0 cursor-pointer">Libera</button>`;
+              } else if (lockedByClosed) {
+                actionHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex-shrink-0">Chiusa</span>`;
+              } else if (lockedBy8h) {
+                actionHtml = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0">Bloccato &lt;8h</span>`;
+              } else if (ownedLocally) {
+                actionHtml = `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 transition flex-shrink-0 cursor-pointer">Disdici</button>`;
+              } else {
+                actionHtml = `<span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-slate-700/60 text-slate-400 flex-shrink-0">Occupato</span>`;
+              }
+
+              return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border ${ownedLocally && !isAdmin ? "border-lime-400/45" : "border-slate-700/80"}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-300 text-[11px] font-extrabold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player)}</span>
+                  </div>
+                  ${actionHtml}
+                </div>`;
+            }
+
+            return `<button
+                type="button"
+                data-book-match="${match.id}"
+                data-book-slot="${idx}"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/60 hover:bg-lime-400/15 border border-dashed border-slate-600 hover:border-lime-400 text-left transition group cursor-pointer"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full bg-slate-800 group-hover:bg-lime-400 group-hover:text-slate-950 text-slate-300 text-[11px] font-extrabold flex items-center justify-center transition">${idx + 1}</span>
+                  <span class="text-xs sm:text-sm font-semibold text-slate-300 group-hover:text-lime-300 transition">${isAdmin ? "Posto libero — Segna Giocatore" : "Posto libero — Segnati"}</span>
+                </div>
+                <span class="text-xs font-extrabold text-lime-400">+</span>
+              </button>`;
+          }).join("");
+
+          return `<article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${
+                        showAllWeekForAdmin
+                          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-slate-950">
+                              ${escapeHtml(dateLabelInfo.weekday)} ${escapeHtml(dateLabelInfo.dayMonth)}
+                            </span>`
+                          : ""
+                      }
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeColor}">
+                        ${escapeHtml(formatTypeLabel(match.type))}
+                      </span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                        ${escapeHtml(match.court)}
+                      </span>
+                    </div>
+                    <h3 class="text-xl font-black text-white mt-1.5">${escapeHtml(match.time)}</h3>
+                    <p class="text-xs text-slate-300">${escapeHtml(match.level || "Evento aperto")}</p>
+                  </div>
+
+                  <div class="text-right flex-shrink-0">
+                    <span class="inline-block px-2.5 py-1 rounded-xl text-xs font-black ${
+                      isFull
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                        : "bg-sky-500/15 text-sky-300 border border-sky-400/30"
+                    }">
+                      ${filled}/${maxSlots} posti
+                    </span>
+                    ${
+                      isAdmin
+                        ? `<div class="mt-1.5 flex items-center justify-end gap-1">
+                            <button type="button" data-edit-match="${match.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 cursor-pointer">Modifica</button>
+                            <button type="button" data-delete-match="${match.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 cursor-pointer">Elimina</button>
+                          </div>`
+                        : ""
+                    }
+                  </div>
+                </div>
+
+                <div class="space-y-2">${slotsHtml}</div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/80">
+                ${
+                  isCourtConfirmed
+                    ? `<div class="rounded-xl px-3 py-2 bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-between gap-2">
+                        <span>✅ Campo Confermato</span>
+                        <span class="text-[11px] font-bold text-emerald-300">${escapeHtml(match.court)}</span>
+                      </div>`
+                    : `<div class="rounded-xl px-3 py-2 bg-amber-500/10 border border-amber-400/30 text-amber-200 text-[11px] sm:text-xs font-semibold leading-snug">
+                        ⚠️ Il campo non sarà garantito finché non si chiudono i posti.
+                      </div>`
+                }
+              </div>
+            </article>`;
+        }).join("");
+
+        grid.querySelectorAll("[data-book-match]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openBookModal(btn.getAttribute("data-book-match"), Number(btn.getAttribute("data-book-slot")));
+          });
+        });
+
+        grid.querySelectorAll("[data-cancel-match]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            handleCancelSlot(btn.getAttribute("data-cancel-match"), Number(btn.getAttribute("data-cancel-slot")));
+          });
+        });
+
+        grid.querySelectorAll("[data-edit-match]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openMatchModal(btn.getAttribute("data-edit-match"));
+          });
+        });
+
+        grid.querySelectorAll("[data-delete-match]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            handleDeleteMatch(btn.getAttribute("data-delete-match"));
           });
         });
       }
@@ -2153,11 +2048,15 @@
         const panel = document.getElementById("adminPanel");
         const btnLabel = document.getElementById("adminBtnLabel");
         const btnIcon = document.getElementById("adminBtnIcon");
+        if (isAdmin) {
+          adminShowAllDays = true;
+        }
         if (panel) panel.classList.toggle("hidden", !isAdmin);
         if (btnLabel) btnLabel.textContent = isAdmin ? "Admin Attivo" : "Area Admin";
         if (btnIcon) btnIcon.textContent = isAdmin ? "🔓" : "🔒";
         updateAdminPushButtonUi();
         updateEmailSyncBadge();
+        renderDayTabs();
         renderMatches();
         renderChat();
         renderAdminClosedCourtControls();
@@ -2337,10 +2236,6 @@
         document.getElementById("closeBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("cancelBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("bookForm")?.addEventListener("submit", handleBookSubmit);
-
-        document.getElementById("closeCancelVerifyModal")?.addEventListener("click", closeCancelVerifyModal);
-        document.getElementById("abortCancelVerifyModal")?.addEventListener("click", closeCancelVerifyModal);
-        document.getElementById("cancelVerifyForm")?.addEventListener("submit", handleCancelVerifySubmit);
 
         document.getElementById("btnOpenNewMatch")?.addEventListener("click", () => openMatchModal(null));
         document.getElementById("closeMatchModal")?.addEventListener("click", closeMatchModal);
