@@ -265,11 +265,11 @@
         </div>
 
         <div id="typeFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti</button>
-          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite (4)</button>
-          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Quadrangolari (8)</button>
-          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezioni (3)</button>
-          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezione Partita (4)</button>
+          <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti (0)</button>
+          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite (0)</button>
+          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Quadrangolari (0)</button>
+          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezioni (0)</button>
+          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezione Partita (0)</button>
         </div>
       </div>
 
@@ -562,6 +562,7 @@
         selectedDate: "",
         selectedFilter: "all",
         matches: {},
+        matchesCleared: false,
         chat: [],
         adminAlerts: [],
         updatedAt: 0
@@ -1013,6 +1014,7 @@
 
       function saveState(syncToRemote = true) {
         state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
+        state.matchesCleared = Object.keys(state.matches || {}).length === 0;
         if (syncToRemote) {
           hasPendingLocalChanges = true;
         }
@@ -1030,6 +1032,8 @@
         if (parsed.matches && typeof parsed.matches === "object" && !Array.isArray(parsed.matches)) {
           for (const [id, m] of Object.entries(parsed.matches)) {
             if (!m || typeof m !== "object") continue;
+            const dateStr = String(m.date || fallbackDays[0]);
+            if (dateStr < fallbackDays[0]) continue;
             const type = m.type || "partita";
             const maxSlots = getMaxSlots(type);
             const rawPlayers = Array.isArray(m.players) ? m.players : [];
@@ -1037,7 +1041,7 @@
             const filled = players.filter(p => p.trim() !== "").length;
             cleanMatches[id] = {
               id: m.id || id,
-              date: String(m.date || fallbackDays[0]),
+              date: dateStr,
               time: String(m.time || "19:00"),
               type,
               court: String(m.court || "Campo 1"),
@@ -1048,7 +1052,10 @@
           }
         }
 
-        const hasExplicitEmptyMatches = Boolean(parsed.matchesEmpty) || Object.prototype.hasOwnProperty.call(parsed, "matches");
+        const hasExplicitEmptyMatches =
+          Boolean(parsed.matchesCleared) ||
+          Boolean(parsed.matchesEmpty) ||
+          Object.prototype.hasOwnProperty.call(parsed, "matches");
         const resolvedMatches = hasExplicitEmptyMatches ? cleanMatches : seed.matches;
 
         const resolvedChat = Array.isArray(parsed.chat)
@@ -1069,6 +1076,7 @@
           selectedDate: fallbackDays.includes(parsed.selectedDate) ? parsed.selectedDate : (state.selectedDate || fallbackDays[0]),
           selectedFilter: parsed.selectedFilter || state.selectedFilter || "all",
           matches: resolvedMatches,
+          matchesCleared: Object.keys(resolvedMatches).length === 0,
           chat: resolvedChat,
           adminAlerts: resolvedAlerts,
           updatedAt: Number(parsed.updatedAt || 0)
@@ -1107,6 +1115,7 @@
 
         state.adminPin = normalized.adminPin;
         state.matches = normalized.matches;
+        state.matchesCleared = Object.keys(normalized.matches).length === 0;
         state.chat = normalized.chat;
         state.adminAlerts = normalized.adminAlerts;
         if (normalized.updatedAt) {
@@ -1117,6 +1126,7 @@
         }
 
         persistLocalOnly();
+        syncFilterButtons();
         renderDayTabs();
         renderMatches();
         renderChat();
@@ -1147,6 +1157,7 @@
             adminPin: state.adminPin,
             matches: matchesCount > 0 ? state.matches : {},
             matchesEmpty: matchesCount === 0,
+            matchesCleared: matchesCount === 0,
             chat: state.chat,
             adminAlerts: state.adminAlerts,
             updatedAt: currentUpdatedAt
@@ -1462,8 +1473,28 @@
       }
 
       function syncFilterButtons() {
+        const days7 = getNext7Days();
+        const activeMatches = Object.values(state.matches || {}).filter(m => m && days7.includes(m.date));
+        const counts = {
+          all: activeMatches.length,
+          partita: activeMatches.filter(m => m.type === "partita").length,
+          quadrangolare: activeMatches.filter(m => m.type === "quadrangolare").length,
+          lezione: activeMatches.filter(m => m.type === "lezione").length,
+          lezione_partita: activeMatches.filter(m => m.type === "lezione_partita").length
+        };
+        const labels = {
+          all: "Tutti",
+          partita: "Partite",
+          quadrangolare: "Quadrangolari",
+          lezione: "Lezioni",
+          lezione_partita: "Lezione Partita"
+        };
+
         document.querySelectorAll(".filter-btn").forEach(b => {
-          const active = b.getAttribute("data-filter") === state.selectedFilter;
+          const filterKey = b.getAttribute("data-filter") || "all";
+          const active = filterKey === state.selectedFilter;
+          const count = counts[filterKey] ?? 0;
+          b.textContent = `${labels[filterKey] || filterKey} (${count})`;
           b.className = `filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs transition cursor-pointer ${
             active
               ? "font-extrabold bg-lime-400 text-slate-950"
@@ -2028,6 +2059,7 @@
         state.selectedDate = dateVal;
         saveState();
         closeMatchModal();
+        syncFilterButtons();
         renderDayTabs();
         renderMatches();
         renderAdminClosedCourtControls();
@@ -2038,6 +2070,7 @@
         if (!state.matches[matchId]) return;
         delete state.matches[matchId];
         saveState();
+        syncFilterButtons();
         renderDayTabs();
         renderMatches();
         renderAdminClosedCourtControls();
