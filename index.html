@@ -728,22 +728,32 @@
       // Controlla se questo dispositivo ha già un posto attivo sullo stesso evento o in un evento sovrapposto
       function findDeviceBookingConflict(targetMatch) {
         const devMap = getDeviceBookingsMap();
-        if (!devMap || typeof devMap !== "object") return null;
+        const myMap = getMyBookingsMap();
+
+        const mergedMatchIds = new Set([
+          ...Object.keys(devMap || {}),
+          ...Object.keys(myMap || {}).map(k => String(k).split("__")[0]).filter(Boolean)
+        ]);
 
         const targetStart = timeToMinutes(targetMatch.time);
         const targetEnd = targetStart + getEventDurationMinutes(targetMatch.type);
 
-        for (const [bookedMatchId, slotIndices] of Object.entries(devMap)) {
-          if (!Array.isArray(slotIndices) || !slotIndices.length) continue;
+        for (const bookedMatchId of mergedMatchIds) {
           const bookedMatch = state.matches[bookedMatchId];
           if (!bookedMatch) continue;
 
           const maxSlots = getMaxSlots(bookedMatch.type);
           const players = Array.isArray(bookedMatch.players) ? bookedMatch.players : [];
 
-          // Ripulisce eventuali slot non più occupati sul database/stato
-          const activeSlots = slotIndices.filter(idx => {
-            if (idx < 0 || idx >= maxSlots) return false;
+          const devSlots = Array.isArray(devMap[bookedMatchId]) ? devMap[bookedMatchId] : [];
+          const mySlots = Object.keys(myMap || {})
+            .filter(k => k.startsWith(`${bookedMatchId}__`))
+            .map(k => Number(k.split("__")[1]));
+
+          const candidateSlots = Array.from(new Set([...devSlots, ...mySlots]));
+
+          const activeSlots = candidateSlots.filter(idx => {
+            if (!Number.isInteger(idx) || idx < 0 || idx >= maxSlots) return false;
             return String(players[idx] || "").trim() !== "";
           });
 
