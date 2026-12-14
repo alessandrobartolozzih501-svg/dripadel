@@ -544,6 +544,7 @@
       const EMAILJS_TEMPLATE_ID = "template_kax9jky";
 
       const STORAGE_KEY = "dripadel_state_v4";
+      const SITE_BUILD_KEY = "dripadel_site_build_signature";
       const DEFAULT_PIN = "1234";
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
@@ -570,6 +571,9 @@
       let pendingCloudSave = false;
       let hasPendingLocalChanges = false;
       let lastRemotePayloadJson = "";
+      let siteBuildSignature = "";
+      let versionCheckTimer = null;
+      let isReloadingForUpdate = false;
 
       function initEmailJsClient() {
         try {
@@ -1099,6 +1103,122 @@
             }
           } else {
             fetchCloudOnce();
+          }
+        });
+      }
+
+      function computeSourceSignature(sourceText) {
+        let hash = 2166136261;
+        for (let i = 0; i < sourceText.length; i++) {
+          hash ^= sourceText.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return `${sourceText.length}:${(hash >>> 0).toString(16)}`;
+      }
+
+      function purgeBrowserCachesAndReload() {
+        if (isReloadingForUpdate) return;
+        isReloadingForUpdate = true;
+
+        const cleanupAndReload = () => {
+          try {
+            if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
+              navigator.serviceWorker.getRegistrations().then((regs) => {
+                regs.forEach((reg) => reg.unregister().catch(() => {}));
+              }).catch(() => {});
+            }
+          } catch (_) {}
+
+          try {
+            if (window.caches && typeof window.caches.keys === "function") {
+              window.caches.keys().then((keys) => {
+                Promise.all(keys.map((k) => window.caches.delete(k).catch(() => {}))).finally(() => {
+                  const nextUrl = new URL(window.location.href);
+                  nextUrl.searchParams.set("_v", Date.now().toString());
+                  window.location.replace(nextUrl.toString());
+                });
+              }).catch(() => {
+                window.location.reload(true);
+              });
+              return;
+            }
+          } catch (_) {}
+
+          try {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("_v", Date.now().toString());
+            window.location.replace(nextUrl.toString());
+          } catch (_) {
+            window.location.reload();
+          }
+        };
+
+        if (hasPendingLocalChanges) {
+          syncStateToCloud().finally(cleanupAndReload);
+        } else {
+          cleanupAndReload();
+        }
+      }
+
+      async function checkForSiteUpdate() {
+        if (isReloadingForUpdate) return;
+        try {
+          const bustUrl = `${window.location.pathname || "./"}${window.location.search ? window.location.search + "&" : "?"}_chk=${Date.now()}`;
+          const res = await fetch(bustUrl, {
+            cache: "no-store",
+            headers: {
+              "Cache-Control": "no-cache, no-store, must-revalidate",
+              "Pragma": "no-cache"
+            }
+          });
+          if (!res.ok) return;
+          const htmlText = await res.text();
+          if (!htmlText || !htmlText.includes("DRIPADEL")) return;
+
+          const latestSignature = computeSourceSignature(htmlText);
+          if (!siteBuildSignature) {
+            siteBuildSignature = latestSignature;
+            try {
+              sessionStorage.setItem(SITE_BUILD_KEY, latestSignature);
+            } catch (_) {}
+            return;
+          }
+
+          if (latestSignature !== siteBuildSignature) {
+            siteBuildSignature = latestSignature;
+            try {
+              sessionStorage.setItem(SITE_BUILD_KEY, latestSignature);
+            } catch (_) {}
+            showToast("Rilevata una nuova versione del sito: aggiornamento automatico in corso...", "info");
+            setTimeout(() => {
+              purgeBrowserCachesAndReload();
+            }, 900);
+          }
+        } catch (_) {}
+      }
+
+      function startAutoVersionWatcher() {
+        try {
+          const cachedSig = sessionStorage.getItem(SITE_BUILD_KEY);
+          if (cachedSig) {
+            siteBuildSignature = cachedSig;
+          } else {
+            siteBuildSignature = computeSourceSignature(document.documentElement.outerHTML || "");
+            sessionStorage.setItem(SITE_BUILD_KEY, siteBuildSignature);
+          }
+        } catch (_) {
+          siteBuildSignature = computeSourceSignature(document.documentElement.outerHTML || "");
+        }
+
+        checkForSiteUpdate();
+        clearInterval(versionCheckTimer);
+        versionCheckTimer = setInterval(() => {
+          checkForSiteUpdate();
+        }, 25000);
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            checkForSiteUpdate();
           }
         });
       }
@@ -2180,6 +2300,7 @@
         renderAdminAlerts();
         renderAdminClosedCourtControls();
         startRealtimeSync();
+        startAutoVersionWatcher();
       });
     })();
   </script>
