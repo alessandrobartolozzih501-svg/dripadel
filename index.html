@@ -135,56 +135,79 @@
     <header class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-slate-900">
-            <svg viewBox="0 0 220 260" class="w-full h-full" role="img" aria-label="Logo DRIPADEL Centro Sportivo Dribbling">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-black flex items-center justify-center">
+            <svg viewBox="0 0 220 250" class="w-full h-full" role="img" aria-label="Logo Dri Padel Centro Sportivo Dribbling">
               <defs>
-                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#3b82f6" />
-                  <stop offset="100%" stop-color="#60a5fa" />
+                <linearGradient id="dpSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82c4" />
+                  <stop offset="100%" stop-color="#5da0d8" />
                 </linearGradient>
-                <linearGradient id="racketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fde047" />
-                  <stop offset="65%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#ea580c" />
+                <linearGradient id="dpRacket" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b" />
+                  <stop offset="55%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#f97316" />
                 </linearGradient>
               </defs>
-              <path d="M110 8 C52 8 14 48 14 106 L14 252 L206 252 L206 106 C206 48 168 8 110 8 Z" fill="#0f172a" stroke="#f8fafc" stroke-width="5" />
-              <path d="M110 16 C58 16 22 52 22 106 L22 190 L198 190 L198 106 C198 52 162 16 110 16 Z" fill="url(#skyGrad)" />
-              <polygon points="62,56 38,94 86,94" fill="#15803d" />
-              <polygon points="62,80 30,124 94,124" fill="#166534" />
-              <polygon points="62,108 24,158 100,158" fill="#14532d" />
-              <rect x="57" y="158" width="10" height="26" fill="#78350f" />
-              <polygon points="104,152 174,116 196,136 126,174" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="2" />
-              <line x1="139" y1="134" x2="161" y2="155" stroke="#ffffff" stroke-width="2" />
-              <g transform="rotate(-24 118 96)">
-                <rect x="34" y="88" width="52" height="16" rx="6" fill="#f97316" stroke="#1e293b" stroke-width="2.5" />
-                <ellipse cx="134" cy="96" rx="54" ry="42" fill="url(#racketGrad)" stroke="#1e293b" stroke-width="3" />
-                <g fill="#0284c7" opacity="0.85">
-                  <circle cx="116" cy="78" r="3" /><circle cx="128" cy="78" r="3" /><circle cx="140" cy="78" r="3" /><circle cx="152" cy="78" r="3" />
-                  <circle cx="110" cy="90" r="3" /><circle cx="122" cy="90" r="3" /><circle cx="134" cy="90" r="3" /><circle cx="146" cy="90" r="3" /><circle cx="158" cy="90" r="3" />
-                  <circle cx="110" cy="102" r="3" /><circle cx="122" cy="102" r="3" /><circle cx="134" cy="102" r="3" /><circle cx="146" cy="102" r="3" /><circle cx="158" cy="102" r="3" />
-                  <circle cx="116" cy="114" r="3" /><circle cx="128" cy="114" r="3" /><circle cx="140" cy="114" r="3" /><circle cx="152" cy="114" r="3" />
+              <!-- Sfondo nero e contorno scudato -->
+              <rect width="220" height="250" fill="#05070a" />
+              <path d="M110 8 C46 8 8 54 8 112 C8 148 22 174 34 186 L34 244 L186 244 L186 186 C198 174 212 148 212 112 C212 54 174 8 110 8 Z" fill="url(#dpSky)" stroke="#f8fafc" stroke-width="2.5" />
+              <!-- Abete a sinistra -->
+              <rect x="65" y="156" width="10" height="22" fill="#7c4a1e" />
+              <polygon points="70,48 48,84 92,84" fill="#1b7a43" />
+              <polygon points="70,68 42,108 98,108" fill="#176b3a" />
+              <polygon points="70,92 35,134 105,134" fill="#145c32" />
+              <polygon points="70,116 28,162 112,162" fill="#114f2b" />
+              <!-- Erba alla base -->
+              <path d="M32 176 L188 176 L188 184 L32 184 Z" fill="#1a7f37" />
+              <!-- Campo da padel prospettico -->
+              <g transform="translate(96, 108)">
+                <polygon points="6,44 68,12 96,28 34,62" fill="#1d6fb8" stroke="#1e293b" stroke-width="1.5" />
+                <line x1="37" y1="28" x2="65" y2="45" stroke="#ffffff" stroke-width="1.6" />
+                <line x1="20" y1="37" x2="48" y2="54" stroke="#ffffff" stroke-width="1" />
+                <line x1="53" y1="20" x2="81" y2="37" stroke="#ffffff" stroke-width="1" />
+                <polygon points="6,44 6,24 68,-8 68,12" fill="#93c5fd" fill-opacity="0.28" stroke="#334155" stroke-width="1.2" />
+                <polygon points="68,-8 96,8 96,28 68,12" fill="#93c5fd" fill-opacity="0.28" stroke="#334155" stroke-width="1.2" />
+              </g>
+              <!-- Racchetta da padel -->
+              <g transform="rotate(-26 112 94)">
+                <path d="M18 90 C8 84 8 104 18 98" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+                <rect x="20" y="86" width="44" height="16" rx="5" fill="#f97316" stroke="#111827" stroke-width="2.2" />
+                <path d="M64 86 L86 72 L86 116 L64 102 Z" fill="#fbbf24" stroke="#111827" stroke-width="2.2" />
+                <polygon points="71,88 83,81 83,107 71,100" fill="url(#dpSky)" stroke="#111827" stroke-width="1.8" />
+                <ellipse cx="132" cy="94" rx="52" ry="44" fill="url(#dpRacket)" stroke="#111827" stroke-width="2.6" />
+                <g fill="#3b82c4" stroke="#111827" stroke-width="1">
+                  <circle cx="110" cy="74" r="3" /><circle cx="122" cy="72" r="3" /><circle cx="134" cy="72" r="3" /><circle cx="146" cy="74" r="3" />
+                  <circle cx="104" cy="84" r="3" /><circle cx="116" cy="84" r="3" /><circle cx="128" cy="84" r="3" /><circle cx="140" cy="84" r="3" /><circle cx="152" cy="84" r="3" />
+                  <circle cx="102" cy="94" r="3" /><circle cx="114" cy="94" r="3" /><circle cx="126" cy="94" r="3" /><circle cx="138" cy="94" r="3" /><circle cx="150" cy="94" r="3" /><circle cx="162" cy="94" r="3" />
+                  <circle cx="104" cy="104" r="3" /><circle cx="116" cy="104" r="3" /><circle cx="128" cy="104" r="3" /><circle cx="140" cy="104" r="3" /><circle cx="152" cy="104" r="3" />
+                  <circle cx="110" cy="114" r="3" /><circle cx="122" cy="116" r="3" /><circle cx="134" cy="116" r="3" /><circle cx="146" cy="114" r="3" />
                 </g>
               </g>
-              <circle cx="174" cy="108" r="16" fill="#bef264" stroke="#1e293b" stroke-width="2.5" />
-              <path d="M166 111 Q174 118 182 111" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
-              <circle cx="169" cy="105" r="1.8" fill="#1e293b" />
-              <circle cx="179" cy="105" r="1.8" fill="#1e293b" />
-              <rect x="20" y="182" width="180" height="64" rx="6" fill="#15803d" />
-              <rect x="28" y="190" width="164" height="48" rx="4" fill="#ffffff" />
-              <text x="110" y="207" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="14" fill="#1d4ed8">CENTRO SPORTIVO</text>
-              <text x="110" y="229" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="21" fill="#15803d">DRIBBLING</text>
+              <!-- Scritta Dri Padel -->
+              <g transform="rotate(-14 134 78)">
+                <text x="132" y="64" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="33" fill="#1e3a8a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Dri</text>
+                <text x="136" y="96" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="33" fill="#2563eb" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Padel</text>
+              </g>
+              <!-- Pallina gialla sorridente -->
+              <g transform="translate(174, 108)">
+                <circle cx="0" cy="0" r="14" fill="#d9f99d" stroke="#111827" stroke-width="2" />
+                <path d="M-11 -5 Q0 -11 11 -5" fill="none" stroke="#ffffff" stroke-width="2" />
+                <circle cx="-4" cy="-1" r="1.5" fill="#111827" />
+                <circle cx="4" cy="-1" r="1.5" fill="#111827" />
+                <path d="M-6 4 Q0 10 6 4" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" />
+              </g>
+              <!-- Targhetta inferiore CENTRO SPORTIVO DRIBBLING -->
+              <rect x="34" y="180" width="152" height="64" fill="#15803d" />
+              <rect x="40" y="186" width="140" height="52" rx="3" fill="#ffffff" />
+              <text x="110" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="13.5" fill="#1d4ed8">CENTRO SPORTIVO</text>
+              <text x="110" y="230" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#15803d">DRIBBLING</text>
             </svg>
           </div>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">DRIPADEL</h1>
-              <span id="deviceBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40">Modalità PC</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">Settimanale (7gg)</span>
-              <span id="realtimeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/35">Auto-Sync Live</span>
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">DRIPADEL</h1>
             </div>
-            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Partite, Quadrangolari, Lezioni & Lezioni Partita • Via Giuseppe Cerbara, 35 - Roma</p>
-            <p class="text-xs text-lime-300/90 font-medium mt-0.5">Maestri: Alessandro e Fabrizio Bartolozzi • Tel: 342 188 1563</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Partite, Quadrangolari, Lezioni &amp; Lezioni Partita</p>
           </div>
         </div>
 
@@ -193,22 +216,23 @@
             <span>📲</span>
             <span id="installAppLabel">Installa App</span>
           </button>
-          <button id="btnToggleAdmin" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
-            <span id="adminBtnIcon">🔒</span>
-            <span id="adminBtnLabel">Area Admin</span>
+          <button id="btnContactUs" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white hover:bg-slate-100 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
+            <span>📞</span>
+            <span>Contattaci</span>
           </button>
         </div>
       </div>
 
       <div class="mt-4 pt-4 border-t border-slate-700/70 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-slate-200">
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-lime-300">Nome e Cognome obbligatori:</strong> due caselle separate; niente doppio posto sullo stesso evento o su fasce orarie sovrapposte dello stesso giorno.
+        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5 flex items-center">
+          <p><strong class="text-lime-300">Nome e Cognome obbligatori</strong> <span class="text-slate-300">(l'utente può prenotare un solo posto per ogni evento).</span></p>
         </div>
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-sky-300">Disdetta gratuita fino a 8 ore prima:</strong> entro 8 ore dall'orario dell'evento o a partita chiusa la disdetta è bloccata per i giocatori (gestibile dall'Admin).
+        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5 flex items-center">
+          <p><strong class="text-sky-300">Disdetta gratuita fino a 8 ore prima</strong></p>
         </div>
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-amber-300">Campo & Conferma:</strong> il campo non è garantito finché non si chiudono i posti e viene confermato dall'amministratore.
+        <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl px-3.5 py-2.5 flex items-center gap-2 shadow-sm">
+          <span class="text-base leading-none flex-shrink-0" aria-hidden="true">⚠️</span>
+          <p class="font-bold text-amber-200 leading-snug">Il campo non è garantito finché non si chiudono i posti e viene confermato dall'amministratore.</p>
         </div>
       </div>
     </header>
@@ -326,9 +350,15 @@
         <p class="font-bold text-white">DRIPADEL — Centro Sportivo Dribbling</p>
         <p>Via Giuseppe Cerbara, 35 - Roma • Maestri: Alessandro e Fabrizio Bartolozzi</p>
       </div>
-      <div class="sm:text-right">
-        <p class="font-semibold text-lime-300">Info & Segreteria: 342 188 1563</p>
-        <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio</p>
+      <div class="flex flex-col sm:items-end gap-2">
+        <div class="sm:text-right">
+          <p class="font-semibold text-lime-300">Info & Segreteria: 342 188 1563</p>
+          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio</p>
+        </div>
+        <button id="btnToggleAdmin" type="button" class="self-start sm:self-end px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-amber-400/20 text-slate-400 hover:text-amber-300 border border-slate-700/80 hover:border-amber-400/40 transition flex items-center gap-1.5 cursor-pointer">
+          <span id="adminBtnIcon">🔒</span>
+          <span id="adminBtnLabel">Area Admin</span>
+        </button>
       </div>
     </footer>
   </div>
@@ -541,6 +571,40 @@
     </div>
   </div>
 
+  <!-- Modale Contattaci -->
+  <div id="contactModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-sky-400/40 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Contatti Diretti</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Contatta DRIPADEL</h3>
+        </div>
+        <button id="closeContactModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm">
+        <a href="tel:3421881563" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 transition">
+          <span class="text-slate-200 font-semibold">Numero per le prenotazioni</span>
+          <span class="font-black text-lime-300">3421881563</span>
+        </a>
+        <a href="tel:3493158572" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 transition">
+          <span class="text-slate-200 font-semibold">Lezioni con Alessandro</span>
+          <span class="font-black text-sky-300">3493158572</span>
+        </a>
+        <a href="tel:3892908115" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/85 hover:bg-slate-800/90 border border-slate-700/80 transition">
+          <span class="text-slate-200 font-semibold">Lezioni con Fabrizio</span>
+          <span class="font-black text-amber-300">3892908115</span>
+        </a>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button id="okContactModal" type="button" class="min-h-[40px] px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 cursor-pointer">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -653,6 +717,20 @@
         modal.classList.add("flex");
       }
 
+      function openContactModal() {
+        const modal = document.getElementById("contactModal");
+        if (!modal) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeContactModal() {
+        const modal = document.getElementById("contactModal");
+        if (!modal) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
       function getMyBookingsMap() {
         try {
           const raw = localStorage.getItem(MY_BOOKINGS_KEY);
@@ -680,10 +758,23 @@
       }
 
       function isOwnedByCurrentDevice(matchId, slotIndex, playerName) {
+        const normPlayer = normalizeName(playerName);
+        if (!normPlayer) return false;
+
         const map = getMyBookingsMap();
         const savedNorm = map[`${matchId}__${slotIndex}`];
-        if (!savedNorm) return false;
-        return savedNorm === normalizeName(playerName);
+        if (savedNorm && savedNorm === normPlayer) {
+          return true;
+        }
+
+        // Controlla anche la mappa prenotazioni del dispositivo se lo slot corrisponde
+        const devMap = getDeviceBookingsMap();
+        const devSlots = Array.isArray(devMap[matchId]) ? devMap[matchId] : [];
+        if (devSlots.includes(slotIndex)) {
+          return true;
+        }
+
+        return false;
       }
 
       // Legge tutte le prenotazioni registrate su questo dispositivo (matchId -> array di slotIndex)
@@ -1566,10 +1657,9 @@
       }
 
       function updateDeviceBadge() {
-        const badge = document.getElementById("deviceBadge");
-        if (!badge) return;
-        const isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        badge.textContent = isMobile ? "Modalità Mobile" : "Modalità PC";
+        // Rilevamento dispositivo mantenuto attivo internamente (PC / Mobile)
+        const _isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        void _isMobile;
       }
 
       function syncFilterButtons() {
@@ -2306,6 +2396,15 @@
           if (m) {
             m.classList.add("hidden");
             m.classList.remove("flex");
+          }
+        });
+
+        document.getElementById("btnContactUs")?.addEventListener("click", openContactModal);
+        document.getElementById("closeContactModal")?.addEventListener("click", closeContactModal);
+        document.getElementById("okContactModal")?.addEventListener("click", closeContactModal);
+        document.getElementById("contactModal")?.addEventListener("click", (e) => {
+          if (e.target && e.target.id === "contactModal") {
+            closeContactModal();
           }
         });
 
