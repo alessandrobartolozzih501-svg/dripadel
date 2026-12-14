@@ -115,6 +115,50 @@
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
+
+    /* Sfogliatore orizzontale schede eventi senza scorrimento verticale */
+    .events-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 1rem;
+      padding-bottom: 0.35rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
+    }
+
+    .events-carousel-track::-webkit-scrollbar {
+      height: 7px;
+    }
+
+    .events-carousel-track::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 9999px;
+    }
+
+    .events-carousel-track::-webkit-scrollbar-thumb {
+      background: rgba(163, 230, 53, 0.45);
+      border-radius: 9999px;
+    }
+
+    .event-slide-item {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 768px) {
+      .event-slide-item {
+        flex: 0 0 calc(50% - 0.5rem);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .event-slide-item {
+        flex: 0 0 calc(33.333333% - 0.67rem);
+      }
+    }
   </style>
 </head>
 <body>
@@ -212,7 +256,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <button id="btnInstallApp" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
+          <button id="btnInstallApp" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
             <span>📲</span>
             <span id="installAppLabel">Installa App</span>
           </button>
@@ -289,22 +333,38 @@
         </div>
 
         <div id="typeFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
-          <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti</button>
-          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite</button>
-          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Quadrangolari</button>
-          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezioni</button>
-          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezione Partita</button>
+          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">🎾 Partite</button>
+          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🏆 Quadrangolari</button>
+          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎓 Lezioni</button>
+          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🤝 Lezione Partita</button>
         </div>
       </div>
 
       <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
-    <main>
-      <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+    <main class="space-y-3">
+      <div id="carouselToolbar" class="hidden glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-200">
+          <span id="carouselCategoryBadge" class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 border border-lime-400/30 font-extrabold"></span>
+          <span id="carouselCounterText" class="text-slate-300"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSlidePrev" type="button" aria-label="Evento precedente" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
+            ◀
+          </button>
+          <button id="btnSlideNext" type="button" aria-label="Evento successivo" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
+            ▶
+          </button>
+        </div>
+      </div>
+
+      <div id="matchesGrid" class="events-carousel-track" role="region" aria-label="Sfoglia eventi aperti"></div>
+      <div id="carouselDots" class="hidden flex items-center justify-center gap-2 pt-1"></div>
+
       <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-3">
-        <p class="text-lg font-bold text-white">Nessun evento trovato per questo giorno o filtro</p>
-        <p class="text-sm text-slate-300">Seleziona un altro giorno della settimana o cambia categoria.</p>
+        <p class="text-lg font-bold text-white">Nessun evento trovato per questo giorno o categoria</p>
+        <p class="text-sm text-slate-300">Seleziona un altro giorno della settimana oppure cambia categoria (Partite, Quadrangolari, Lezioni o Lezione Partita).</p>
       </div>
     </main>
 
@@ -1663,23 +1723,82 @@
       }
 
       function syncFilterButtons() {
+        const validFilters = ["partita", "quadrangolare", "lezione", "lezione_partita"];
+        if (!validFilters.includes(state.selectedFilter)) {
+          state.selectedFilter = "partita";
+        }
+
         const labels = {
-          all: "Tutti",
-          partita: "Partite",
-          quadrangolare: "Quadrangolari",
-          lezione: "Lezioni",
-          lezione_partita: "Lezione Partita"
+          partita: "🎾 Partite",
+          quadrangolare: "🏆 Quadrangolari",
+          lezione: "🎓 Lezioni",
+          lezione_partita: "🤝 Lezione Partita"
         };
 
         document.querySelectorAll(".filter-btn").forEach(b => {
-          const filterKey = b.getAttribute("data-filter") || "all";
+          const filterKey = b.getAttribute("data-filter") || "partita";
           const active = filterKey === state.selectedFilter;
           b.textContent = labels[filterKey] || filterKey;
           b.className = `filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs transition cursor-pointer ${
             active
-              ? "font-extrabold bg-lime-400 text-slate-950"
+              ? "font-extrabold bg-lime-400 text-slate-950 shadow"
               : "font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           }`;
+        });
+      }
+
+      function renderDayTabs() {
+        const container = document.getElementById("dayTabs");
+        const subtitle = document.getElementById("selectedDateSubtitle");
+        if (!container) return;
+
+        const days = getNext7Days();
+        if (!days.includes(state.selectedDate)) {
+          state.selectedDate = days[0];
+        }
+
+        const activeInfo = formatItalianDateLabel(state.selectedDate);
+        if (subtitle) {
+          subtitle.textContent = (isAdmin && adminShowAllDays)
+            ? `Vista Admin completa: tutti i 7 giorni (${days[0]} → ${days[days.length - 1]})`
+            : `Giorno selezionato: ${activeInfo.full}`;
+        }
+
+        container.innerHTML = days.map((iso, idx) => {
+          const info = formatItalianDateLabel(iso);
+          const isSelected = iso === state.selectedDate;
+          const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
+          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
+
+          return `<button
+              type="button"
+              data-date="${iso}"
+              class="day-tab p-2.5 sm:p-3 rounded-2xl text-left transition border flex flex-col justify-between min-h-[72px] cursor-pointer ${
+                isSelected
+                  ? "bg-lime-400 text-slate-950 border-lime-300 shadow-lg scale-[1.01]"
+                  : "bg-slate-900/75 hover:bg-slate-800/90 text-slate-100 border-slate-700/70"
+              }"
+            >
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-extrabold uppercase tracking-wide ${isSelected ? "text-slate-950" : "text-lime-300"}">${escapeHtml(dayLabel)}</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
+                  isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-slate-300"
+                }">${dayMatchesCount}</span>
+              </div>
+              <span class="text-xs sm:text-sm font-bold mt-1 ${isSelected ? "text-slate-950" : "text-white"}">${escapeHtml(info.dayMonth)}</span>
+            </button>`;
+        }).join("");
+
+        container.querySelectorAll("[data-date]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedDate = btn.getAttribute("data-date");
+            if (isAdmin) {
+              adminShowAllDays = false;
+            }
+            saveState(false);
+            renderDayTabs();
+            renderMatches();
+          });
         });
       }
 
@@ -1896,73 +2015,73 @@
         });
       }
 
-      function renderDayTabs() {
-        const container = document.getElementById("dayTabs");
-        const subtitle = document.getElementById("selectedDateSubtitle");
-        if (!container) return;
+      function getStepCardWidth(track) {
+        if (!track) return 320;
+        const firstCard = track.querySelector(".event-slide-item");
+        if (!firstCard) return track.clientWidth || 320;
+        const gap = parseFloat(window.getComputedStyle(track).gap || "16") || 16;
+        return firstCard.getBoundingClientRect().width + gap;
+      }
 
-        const days = getNext7Days();
-        if (!days.includes(state.selectedDate)) {
-          state.selectedDate = days[0];
-        }
+      function updateCarouselIndicators(totalItems) {
+        const toolbar = document.getElementById("carouselToolbar");
+        const badge = document.getElementById("carouselCategoryBadge");
+        const counter = document.getElementById("carouselCounterText");
+        const dotsEl = document.getElementById("carouselDots");
+        const track = document.getElementById("matchesGrid");
+        const btnPrev = document.getElementById("btnSlidePrev");
+        const btnNext = document.getElementById("btnSlideNext");
 
-        const activeInfo = formatItalianDateLabel(state.selectedDate);
-        if (subtitle) {
-          if (isAdmin && adminShowAllDays) {
-            subtitle.innerHTML = `Vista Admin: <strong>Tutti i 7 giorni della settimana</strong> • <button type="button" id="btnSwitchSingleDay" class="underline text-amber-300 hover:text-amber-200 font-bold cursor-pointer">Filtra per singolo giorno</button>`;
-          } else if (isAdmin) {
-            subtitle.innerHTML = `Giorno selezionato: ${escapeHtml(activeInfo.full)} • <button type="button" id="btnSwitchAllDays" class="underline text-amber-300 hover:text-amber-200 font-bold cursor-pointer">Mostra tutti i 7 giorni</button>`;
-          } else {
-            subtitle.textContent = `Giorno selezionato: ${activeInfo.full}`;
+        if (!toolbar || !track) return;
+
+        if (!totalItems) {
+          toolbar.classList.add("hidden");
+          if (dotsEl) {
+            dotsEl.classList.add("hidden");
+            dotsEl.innerHTML = "";
           }
-          document.getElementById("btnSwitchSingleDay")?.addEventListener("click", () => {
-            adminShowAllDays = false;
-            renderDayTabs();
-            renderMatches();
-          });
-          document.getElementById("btnSwitchAllDays")?.addEventListener("click", () => {
-            adminShowAllDays = true;
-            renderDayTabs();
-            renderMatches();
-          });
+          return;
         }
 
-        container.innerHTML = days.map((iso, idx) => {
-          const info = formatItalianDateLabel(iso);
-          const isSelected = !(isAdmin && adminShowAllDays) && iso === state.selectedDate;
-          const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
-          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
+        toolbar.classList.remove("hidden");
+        if (badge) badge.textContent = formatTypeLabel(state.selectedFilter);
 
-          return `<button
-              type="button"
-              data-date="${iso}"
-              class="day-tab p-2.5 sm:p-3 rounded-2xl text-left transition border flex flex-col justify-between min-h-[72px] cursor-pointer ${
-                isSelected
-                  ? "bg-lime-400 text-slate-950 border-lime-300 shadow-lg scale-[1.01]"
-                  : "bg-slate-900/75 hover:bg-slate-800/90 text-slate-100 border-slate-700/70"
-              }"
-            >
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-extrabold uppercase tracking-wide ${isSelected ? "text-slate-950" : "text-lime-300"}">${escapeHtml(dayLabel)}</span>
-                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
-                  isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-slate-300"
-                }">${dayMatchesCount}</span>
-              </div>
-              <span class="text-xs sm:text-sm font-bold mt-1 ${isSelected ? "text-slate-950" : "text-white"}">${escapeHtml(info.dayMonth)}</span>
-            </button>`;
-        }).join("");
+        const step = getStepCardWidth(track);
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        const currentIndex = maxScroll > 4
+          ? Math.min(totalItems - 1, Math.max(0, Math.round(track.scrollLeft / Math.max(1, step))))
+          : 0;
 
-        container.querySelectorAll("[data-date]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            state.selectedDate = btn.getAttribute("data-date");
-            if (isAdmin) {
-              adminShowAllDays = false;
-            }
-            saveState(false);
-            renderDayTabs();
-            renderMatches();
-          });
-        });
+        if (counter) {
+          counter.textContent = totalItems === 1
+            ? "1 evento disponibile • Sfogliamento orizzontale"
+            : `Scheda ${currentIndex + 1} di ${totalItems} • Scorri a destra/sinistra o usa le frecce`;
+        }
+
+        if (btnPrev) btnPrev.disabled = track.scrollLeft <= 4;
+        if (btnNext) btnNext.disabled = track.scrollLeft >= maxScroll - 4;
+
+        if (dotsEl) {
+          if (totalItems > 1) {
+            dotsEl.classList.remove("hidden");
+            dotsEl.innerHTML = Array.from({ length: totalItems }, (_, idx) => {
+              const isCurrent = idx === currentIndex;
+              return `<button type="button" data-slide-dot="${idx}" aria-label="Vai all'evento ${idx + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${
+                isCurrent ? "w-7 bg-lime-400" : "w-2.5 bg-slate-600 hover:bg-slate-400"
+              }"></button>`;
+            }).join("");
+
+            dotsEl.querySelectorAll("[data-slide-dot]").forEach(dotBtn => {
+              dotBtn.addEventListener("click", () => {
+                const targetIdx = Number(dotBtn.getAttribute("data-slide-dot") || 0);
+                track.scrollTo({ left: targetIdx * step, behavior: "smooth" });
+              });
+            });
+          } else {
+            dotsEl.classList.add("hidden");
+            dotsEl.innerHTML = "";
+          }
+        }
       }
 
       function renderMatches() {
@@ -1975,12 +2094,13 @@
 
         const list = Object.values(state.matches)
           .filter(m => showAllWeekForAdmin ? days7.includes(m.date) : m.date === state.selectedDate)
-          .filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter)
+          .filter(m => m.type === state.selectedFilter)
           .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
         if (!list.length) {
           grid.innerHTML = "";
           emptyState.classList.remove("hidden");
+          updateCarouselIndicators(0);
           return;
         }
 
@@ -2045,7 +2165,7 @@
               </button>`;
           }).join("");
 
-          return `<article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+          return `<div class="event-slide-item"><article class="glass-card h-full rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -2102,8 +2222,11 @@
                       </div>`
                 }
               </div>
-            </article>`;
+            </article></div>`;
         }).join("");
+
+        grid.scrollLeft = 0;
+        updateCarouselIndicators(list.length);
 
         grid.querySelectorAll("[data-book-match]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -2410,11 +2533,29 @@
 
         document.querySelectorAll(".filter-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.selectedFilter = btn.getAttribute("data-filter") || "all";
+            state.selectedFilter = btn.getAttribute("data-filter") || "partita";
             saveState(false);
             syncFilterButtons();
             renderMatches();
           });
+        });
+
+        const carouselTrack = document.getElementById("matchesGrid");
+        carouselTrack?.addEventListener("scroll", () => {
+          const count = carouselTrack.querySelectorAll(".event-slide-item").length;
+          updateCarouselIndicators(count);
+        });
+
+        document.getElementById("btnSlidePrev")?.addEventListener("click", () => {
+          if (!carouselTrack) return;
+          const step = getStepCardWidth(carouselTrack);
+          carouselTrack.scrollBy({ left: -step, behavior: "smooth" });
+        });
+
+        document.getElementById("btnSlideNext")?.addEventListener("click", () => {
+          if (!carouselTrack) return;
+          const step = getStepCardWidth(carouselTrack);
+          carouselTrack.scrollBy({ left: step, behavior: "smooth" });
         });
 
         document.getElementById("btnToggleAdmin")?.addEventListener("click", () => {
