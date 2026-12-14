@@ -1113,10 +1113,13 @@
         const [y, m, d] = isoDate.split("-").map(Number);
         const dt = new Date(y, (m || 1) - 1, d || 1);
         const weekday = dt.toLocaleDateString("it-IT", { weekday: "short" });
+        const weekdayFullRaw = dt.toLocaleDateString("it-IT", { weekday: "long" });
+        const weekdayFull = weekdayFullRaw.charAt(0).toUpperCase() + weekdayFullRaw.slice(1);
         const dayNum = String(dt.getDate()).padStart(2, "0");
         const monthShort = dt.toLocaleDateString("it-IT", { month: "short" });
         return {
           weekday: weekday.charAt(0).toUpperCase() + weekday.slice(1).replace(".", ""),
+          weekdayFull,
           dayMonth: `${dayNum} ${monthShort}`,
           full: dt.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
         };
@@ -1768,7 +1771,7 @@
           const info = formatItalianDateLabel(iso);
           const isSelected = iso === state.selectedDate;
           const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
-          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
+          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekdayFull;
 
           return `<button
               type="button"
