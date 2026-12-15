@@ -857,6 +857,117 @@
       let latestPublishedFingerprint = "";
       let autoUpdateCheckTimer = null;
       let autoReloadInProgress = false;
+      let lastSeenChatMessageId = "";
+      let toastTimer = null;
+
+      function showToast(message, type = "info") {
+        const banner = document.getElementById("toastBanner");
+        const msgEl = document.getElementById("toastMessage");
+        if (!banner || !msgEl) return;
+
+        msgEl.textContent = String(message || "");
+        const palette = type === "success"
+          ? "bg-emerald-950/95 border-emerald-400/70 text-emerald-100"
+          : type === "error"
+            ? "bg-rose-950/95 border-rose-400/70 text-rose-100"
+            : "bg-slate-900/95 border-sky-400/60 text-sky-100";
+
+        banner.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold flex items-center justify-between gap-3 ${palette}`;
+        banner.classList.remove("hidden");
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.add("hidden");
+        }, 4200);
+      }
+
+      function initEmailJsClient() {
+        try {
+          if (window.emailjs && typeof window.emailjs.init === "function" && EMAILJS_PUBLIC_KEY) {
+            window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+          }
+        } catch (_) {}
+      }
+
+      async function sendViaEmailJsRestFallback(templateParams) {
+        if (!EMAILJS_PUBLIC_KEY || !EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID) {
+          throw new Error("Configurazione EmailJS incompleta");
+        }
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS_SERVICE_ID,
+            template_id: EMAILJS_TEMPLATE_ID,
+            user_id: EMAILJS_PUBLIC_KEY,
+            template_params: templateParams
+          })
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          throw new Error(txt || `HTTP ${res.status}`);
+        }
+      }
+
+      function updateEmailSyncBadge() {
+        const emailStatusEl = document.getElementById("emailSyncStatusText");
+        const cloudStatusEl = document.getElementById("cloudSyncStatusText");
+        if (emailStatusEl) {
+          emailStatusEl.textContent = lastEmailSyncStatus;
+        }
+        if (cloudStatusEl) {
+          cloudStatusEl.textContent = lastCloudSyncStatus;
+        }
+      }
+
+      function openInstallAppModal() {
+        const modal = document.getElementById("installAppModal");
+        const directBox = document.getElementById("installPromptDirectBox");
+        if (directBox) {
+          directBox.classList.toggle("hidden", !deferredInstallPrompt);
+        }
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+
+      function closeInstallAppModal() {
+        const modal = document.getElementById("installAppModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      }
+
+      function setupPwaInstallSupport() {
+        const labelEl = document.getElementById("installAppLabel");
+        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || Boolean(window.navigator.standalone);
+        if (isStandalone && labelEl) {
+          labelEl.textContent = "App Installata";
+        }
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const directBox = document.getElementById("installPromptDirectBox");
+          if (directBox) {
+            directBox.classList.remove("hidden");
+          }
+          if (!isStandalone && labelEl) {
+            labelEl.textContent = "Installa App";
+          }
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          closeInstallAppModal();
+          if (labelEl) {
+            labelEl.textContent = "App Installata";
+          }
+          showToast("DRIPADEL installata sul dispositivo!", "success");
+        });
+      }
 
       function timeToMinutes(timeStr) {
         const parts = String(timeStr || "00:00").split(":").map(Number);
@@ -1075,142 +1186,45 @@
         }
       }
 
-      let toastTimer = null;
-      function showToast(message, type = "info") {
-        const banner = document.getElementById("toastBanner");
-        const textEl = document.getElementById("toastMessage");
-        if (!banner || !textEl) return;
+      function notifyAdminOnNewChatMessage(msg) {
+        if (!msg || typeof msg !== "object") return;
+        const msgId = String(msg.id || "");
+        if (!msgId || msgId === lastSeenChatMessageId) return;
+        lastSeenChatMessageId = msgId;
 
-        textEl.textContent = String(message || "");
-        banner.className =
-          "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold flex items-center justify-between gap-3 " +
-          (type === "success"
-            ? "bg-emerald-950/95 border-emerald-400/60 text-emerald-200"
-            : type === "error"
-              ? "bg-rose-950/95 border-rose-400/60 text-rose-200"
-              : "bg-slate-900/95 border-sky-400/60 text-sky-100");
+        const author = String(msg.author || "Socio DRIPADEL").trim();
+        const text = String(msg.text || "").trim();
+        if (!text) return;
 
-        banner.classList.remove("hidden");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          banner.classList.add("hidden");
-        }, 4200);
-      }
+        const alertEntry = {
+          id: `al-chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          timestamp: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+          to: NOTIFICATION_EMAIL,
+          subject: `DRIPADEL — Nuovo messaggio in chat da ${author}`,
+          message: `${author} (${msg.time || "ora"}): "${text}"`,
+          sentViaEmailJs: false,
+          errorDetail: ""
+        };
 
-      function setupPwaInstallSupport() {
-        try {
-          const manifest = {
-            name: "DRIPADEL — Centro Sportivo Dribbling",
-            short_name: "DRIPADEL",
-            start_url: "./",
-            display: "standalone",
-            background_color: "#07172c",
-            theme_color: "#0a2548",
-            icons: [
-              {
-                src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0a2548"/><circle cx="96" cy="96" r="56" fill="#a3e635"/><text x="96" y="106" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#07172c">DRI</text></svg>'),
-                sizes: "192x192",
-                type: "image/svg+xml"
-              }
-            ]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-          const manifestUrl = URL.createObjectURL(blob);
-          const link = document.createElement("link");
-          link.rel = "manifest";
-          link.href = manifestUrl;
-          document.head.appendChild(link);
-        } catch (_) {}
-
-        window.addEventListener("beforeinstallprompt", (e) => {
-          e.preventDefault();
-          deferredInstallPrompt = e;
-          const directBox = document.getElementById("installPromptDirectBox");
-          if (directBox) directBox.classList.remove("hidden");
-        });
-
-        window.addEventListener("appinstalled", () => {
-          deferredInstallPrompt = null;
-          const label = document.getElementById("installAppLabel");
-          if (label) label.textContent = "App Installata";
-          closeInstallAppModal();
-          showToast("DRIPADEL installata sul dispositivo!", "success");
-        });
-      }
-
-      function openInstallAppModal() {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          deferredInstallPrompt.userChoice.then((choice) => {
-            if (choice && choice.outcome === "accepted") {
-              deferredInstallPrompt = null;
-            }
-          }).catch(() => {});
-          return;
+        if (!Array.isArray(state.adminAlerts)) {
+          state.adminAlerts = [];
         }
-        const modal = document.getElementById("installAppModal");
-        const directBox = document.getElementById("installPromptDirectBox");
-        if (directBox) {
-          directBox.classList.toggle("hidden", !deferredInstallPrompt);
+        state.adminAlerts.unshift(alertEntry);
+        if (state.adminAlerts.length > 40) {
+          state.adminAlerts.length = 40;
         }
-        if (modal) {
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-        }
-      }
+        saveState();
+        renderAdminAlerts();
 
-      function closeInstallAppModal() {
-        const modal = document.getElementById("installAppModal");
-        if (modal) {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-        }
-      }
-
-      function initEmailJsClient() {
-        try {
-          if (window.emailjs && typeof window.emailjs.init === "function" && EMAILJS_PUBLIC_KEY) {
+        const shouldAlertDevice = isAdmin || deviceAdminNotifEnabled;
+        if (shouldAlertDevice) {
+          showToast(`💬 Nuovo messaggio in chat da ${author}: "${text}"`, "info");
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") {
             try {
-              window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-            } catch (_) {
-              window.emailjs.init(EMAILJS_PUBLIC_KEY);
-            }
-          }
-          return true;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      async function sendViaEmailJsRestFallback(templateParams) {
-        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service_id: EMAILJS_SERVICE_ID,
-            template_id: EMAILJS_TEMPLATE_ID,
-            user_id: EMAILJS_PUBLIC_KEY,
-            template_params: templateParams
-          })
-        });
-        if (!res.ok) {
-          const errText = await res.text().catch(() => "");
-          throw new Error(errText || `HTTP ${res.status}`);
-        }
-      }
-
-      function updateEmailSyncBadge() {
-        const el = document.getElementById("emailSyncStatusText");
-        if (el) {
-          el.textContent = lastEmailSyncStatus || `Destinatario attivo: ${NOTIFICATION_EMAIL}`;
-        }
-        const cloudEl = document.getElementById("cloudSyncStatusText");
-        if (cloudEl) {
-          cloudEl.textContent = lastCloudSyncStatus;
-          if (lastCloudSyncStatus.includes("Errore")) {
-            cloudEl.className = "text-xs font-extrabold text-rose-300 mt-0.5";
-          } else {
-            cloudEl.className = "text-xs font-extrabold text-sky-300 mt-0.5";
+              new Notification(`DRIPADEL — Chat da ${author}`, {
+                body: text
+              });
+            } catch (_) {}
           }
         }
       }
@@ -1668,6 +1682,17 @@
             const maxS = getMaxSlots(m.type);
             const filledS = (m.players || []).slice(0, maxS).filter(p => String(p || "").trim() !== "").length;
             triggerFieldBookingReminderForClosedMatch(m, filledS, maxS);
+          }
+        }
+
+        const latestChatMsg = Array.isArray(state.chat) && state.chat.length
+          ? state.chat[state.chat.length - 1]
+          : null;
+        if (latestChatMsg) {
+          if (!isInitialRemoteSnapshot && String(latestChatMsg.id || "") !== lastSeenChatMessageId) {
+            notifyAdminOnNewChatMessage(latestChatMsg);
+          } else {
+            lastSeenChatMessageId = String(latestChatMsg.id || "");
           }
         }
 
@@ -3469,8 +3494,10 @@
             state.chat = state.chat.slice(-60);
           }
           if (textEl) textEl.value = "";
+          const createdMsg = state.chat[state.chat.length - 1];
           saveState();
           renderChat();
+          notifyAdminOnNewChatMessage(createdMsg);
         });
       }
 
