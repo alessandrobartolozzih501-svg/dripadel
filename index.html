@@ -1367,10 +1367,6 @@
       }
 
       function applyRemoteSnapshot(rawData) {
-        if (isSavingRemote || pendingCloudSave || hasPendingLocalChanges) {
-          return;
-        }
-
         const days = getNext7Days();
         const normalized = normalizeRemoteState(rawData, days);
         if (!normalized) return;
@@ -1386,29 +1382,31 @@
         lastCloudSyncStatus = `Sincronizzato con Firebase (${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
         updateEmailSyncBadge();
 
-        if (comparable === lastRemotePayloadJson) {
-          return;
-        }
+        const hasChanged = comparable !== lastRemotePayloadJson;
         lastRemotePayloadJson = comparable;
 
-        state.adminPin = normalized.adminPin;
-        state.matches = normalized.matches;
-        state.deviceBookings = normalized.deviceBookings;
-        state.chat = normalized.chat;
-        state.adminAlerts = normalized.adminAlerts;
-        if (normalized.updatedAt) {
-          state.updatedAt = normalized.updatedAt;
+        if (!hasPendingLocalChanges && hasChanged) {
+          state.adminPin = normalized.adminPin;
+          state.matches = normalized.matches;
+          state.deviceBookings = normalized.deviceBookings;
+          state.chat = normalized.chat;
+          state.adminAlerts = normalized.adminAlerts;
+          if (normalized.updatedAt) {
+            state.updatedAt = normalized.updatedAt;
+          }
         }
-        if (!days.includes(state.selectedDate)) {
+
+        if (!days.includes(normalizeIsoDate(state.selectedDate))) {
           state.selectedDate = days[0];
         }
 
-        const currentDayHasEvents = Object.values(state.matches || {}).some(
+        const allMatchesList = getAllMatchesArray();
+        const currentDayHasEvents = allMatchesList.some(
           m => normalizeIsoDate(m.date) === normalizeIsoDate(state.selectedDate)
         );
-        if (!currentDayHasEvents) {
+        if (!currentDayHasEvents && allMatchesList.length > 0) {
           const firstDayWithEvents = days.find(d =>
-            Object.values(state.matches || {}).some(m => normalizeIsoDate(m.date) === d)
+            allMatchesList.some(m => normalizeIsoDate(m.date) === d)
           );
           if (firstDayWithEvents) {
             state.selectedDate = firstDayWithEvents;
@@ -1423,7 +1421,7 @@
         renderAdminClosedCourtControls();
         syncAdminNotificationButtonUi();
 
-        for (const m of Object.values(state.matches || {})) {
+        for (const m of allMatchesList) {
           if (isMatchClosed(m)) {
             const maxS = getMaxSlots(m.type);
             const filledS = (m.players || []).slice(0, maxS).filter(p => String(p || "").trim() !== "").length;
@@ -1433,6 +1431,19 @@
             }
           }
         }
+      }
+
+      function getAllMatchesArray() {
+        if (!state || !state.matches) return [];
+        if (Array.isArray(state.matches)) {
+          return state.matches.filter(m => m && typeof m === "object");
+        }
+        if (typeof state.matches === "object") {
+          return Object.entries(state.matches)
+            .filter(([, m]) => m && typeof m === "object")
+            .map(([id, m]) => ({ ...m, id: m.id || id }));
+        }
+        return [];
       }
 
       async function fetchCloudOnce() {
@@ -1832,19 +1843,20 @@
         if (!container) return;
 
         const days = getNext7Days();
-        if (!days.includes(state.selectedDate)) {
+        if (!days.includes(normalizeIsoDate(state.selectedDate))) {
           state.selectedDate = days[0];
         }
 
+        const allMatchesList = getAllMatchesArray();
         const activeInfo = formatItalianDateLabel(state.selectedDate);
         if (subtitle) {
           subtitle.textContent = `Giorno selezionato: ${activeInfo.full}`;
         }
 
-        container.innerHTML = days.map((iso, idx) => {
+        container.innerHTML = days.map((iso) => {
           const info = formatItalianDateLabel(iso);
           const isSelected = normalizeIsoDate(iso) === normalizeIsoDate(state.selectedDate);
-          const dayMatchesCount = Object.values(state.matches).filter(m => normalizeIsoDate(m.date) === iso).length;
+          const dayMatchesCount = allMatchesList.filter(m => normalizeIsoDate(m.date) === iso).length;
           const dayLabel = info.weekday;
 
           return `
@@ -1972,7 +1984,8 @@
         if (!grid || !emptyState) return;
 
         const targetDate = normalizeIsoDate(state.selectedDate);
-        const dayMatches = Object.values(state.matches)
+        const allMatchesList = getAllMatchesArray();
+        const dayMatches = allMatchesList
           .filter(m => normalizeIsoDate(m.date) === targetDate)
           .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
 
@@ -1987,8 +2000,20 @@
             if (emptySubtitle) emptySubtitle.textContent = "Tocca il pulsante qui sotto per visualizzare tutte le partite ed eventi del giorno.";
             if (resetFilterBtn) resetFilterBtn.classList.remove("hidden");
           } else {
+            const daysWithEvents = getNext7Days()
+              .map(d => ({
+                iso: d,
+                label: formatItalianDateLabel(d).weekday,
+                count: allMatchesList.filter(m => normalizeIsoDate(m.date) === d).length
+              }))
+              .filter(item => item.count > 0);
+
             if (emptyTitle) emptyTitle.textContent = "Nessun evento in programma per questo giorno";
-            if (emptySubtitle) emptySubtitle.textContent = "Seleziona un altro giorno della settimana o cambia categoria.";
+            if (emptySubtitle) {
+              emptySubtitle.textContent = daysWithEvents.length > 0
+                ? `Eventi presenti in settimana: ${daysWithEvents.map(x => `${x.label} (${x.count})`).join(", ")}.`
+                : "Seleziona un altro giorno della settimana o cambia categoria.";
+            }
             if (resetFilterBtn) resetFilterBtn.classList.add("hidden");
           }
           updateCarouselControls();
