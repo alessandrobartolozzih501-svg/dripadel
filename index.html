@@ -1544,7 +1544,8 @@
         const hasChanged = comparable !== lastRemotePayloadJson;
         lastRemotePayloadJson = comparable;
 
-        if (!hasPendingLocalChanges && hasChanged) {
+        if (!isSavingRemote && !pendingCloudSave) {
+          hasPendingLocalChanges = false;
           state.adminPin = normalized.adminPin;
           state.matches = normalized.matches;
           state.deviceBookings = normalized.deviceBookings;
@@ -1573,13 +1574,25 @@
         }
 
         persistLocalOnly();
-        renderDayTabs();
-        renderMatches();
-        renderMyBookingsSection();
-        renderChat();
-        renderAdminAlerts();
-        renderAdminClosedCourtControls();
-        syncAdminNotificationButtonUi();
+        if (hasChanged) {
+          renderDayTabs();
+          renderMatches();
+          renderMyBookingsSection();
+          renderChat();
+          renderAdminAlerts();
+          renderAdminClosedCourtControls();
+          syncAdminNotificationButtonUi();
+
+          if (!isAdmin) {
+            const changedOnOtherDay = allMatchesList.find(
+              m => normalizeIsoDate(m.date) !== normalizeIsoDate(state.selectedDate) && days.includes(normalizeIsoDate(m.date))
+            );
+            if (changedOnOtherDay) {
+              const infoOther = formatItalianDateLabel(normalizeIsoDate(changedOnOtherDay.date));
+              showToast(`Aggiornamento in tempo reale: evento su ${infoOther.weekday} (${changedOnOtherDay.time}). Seleziona ${infoOther.weekday} per vederlo.`, "info");
+            }
+          }
+        }
 
         for (const m of allMatchesList) {
           if (isMatchClosed(m)) {
@@ -1609,13 +1622,8 @@
       async function fetchCloudOnce() {
         if (isSavingRemote || pendingCloudSave) return;
 
-        if (hasPendingLocalChanges) {
-          await syncStateToCloud();
-          return;
-        }
-
         try {
-          const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json`, { cache: "no-store" });
+          const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json?ts=${Date.now()}`, { cache: "no-store" });
           if (!res.ok) {
             const errTxt = await res.text().catch(() => "");
             lastCloudSyncStatus = `Errore lettura Firebase HTTP ${res.status}${errTxt ? `: ${errTxt}` : ""}`;
@@ -1626,8 +1634,14 @@
           if (data && typeof data === "object") {
             applyRemoteSnapshot(data);
           } else if (data === null) {
+            state.matches = {};
+            state.deviceBookings = {};
             hasPendingLocalChanges = true;
             await syncStateToCloud();
+            renderDayTabs();
+            renderMatches();
+            renderMyBookingsSection();
+            renderAdminClosedCourtControls();
           }
         } catch (_) {}
       }
@@ -1641,21 +1655,12 @@
           }
           if (RTDB_BASE_URL && typeof EventSource !== "undefined") {
             const es = new EventSource(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json`);
-            es.addEventListener("put", (evt) => {
-              if (isSavingRemote || pendingCloudSave || hasPendingLocalChanges) return;
-              try {
-                const parsed = JSON.parse(evt.data || "{}");
-                if (parsed && parsed.data && typeof parsed.data === "object") {
-                  applyRemoteSnapshot(parsed.data);
-                } else if (parsed && parsed.path === "/" && parsed.data === null) {
-                  fetchCloudOnce();
-                }
-              } catch (_) {
-                fetchCloudOnce();
-              }
+            es.addEventListener("put", () => {
+              if (isSavingRemote || pendingCloudSave) return;
+              fetchCloudOnce();
             });
             es.addEventListener("patch", () => {
-              if (isSavingRemote || pendingCloudSave || hasPendingLocalChanges) return;
+              if (isSavingRemote || pendingCloudSave) return;
               fetchCloudOnce();
             });
             es.onerror = () => {};
@@ -1666,7 +1671,7 @@
         clearInterval(rtdbPollTimer);
         rtdbPollTimer = setInterval(() => {
           fetchCloudOnce();
-        }, 4000);
+        }, 3000);
 
         document.addEventListener("visibilitychange", () => {
           if (document.hidden) {
@@ -2203,6 +2208,12 @@
                 ? "bg-purple-400/15 text-purple-300 border-purple-400/40"
                 : "bg-lime-400/15 text-lime-300 border-lime-400/40";
 
+          const cardStatusBorder = isCourtConfirmed
+            ? "border-emerald-400/55 ring-1 ring-emerald-400/30"
+            : isFull
+              ? "border-amber-400/50"
+              : "border-slate-700/80";
+
           const slotsHtml = players.map((playerName, idx) => {
             const trimmed = playerName.trim();
             const isMaestroSlot = type === "lezione_partita" && idx === 0 && /^maestro\b/i.test(trimmed);
@@ -2261,14 +2272,8 @@
             `;
           }).join("");
 
-          const cardBorderClass = isCourtConfirmed
-            ? "border-emerald-400/70 ring-1 ring-emerald-400/40"
-            : isFull
-              ? "border-amber-400/60 ring-1 ring-amber-400/30"
-              : "border-slate-700/80";
-
           return `
-            <article class="event-slide-item glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4 border ${cardBorderClass}">
+            <article class="event-slide-item glass-card rounded-3xl p-4 sm:p-5 shadow-xl ${cardStatusBorder} flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -2336,16 +2341,12 @@
                 }
                 ${
                   isCourtConfirmed
-                    ? `<div class="rounded-xl px-3.5 py-2.5 bg-emerald-500/20 border-2 border-emerald-400/70 text-emerald-100 text-xs font-black flex items-center justify-between gap-2 shadow-sm">
-                        <span class="flex items-center gap-1.5">
-                          <span class="text-sm" aria-hidden="true">✅</span>
-                          <span>CAMPO CONFERMATO</span>
-                        </span>
+                    ? `<div class="rounded-xl px-3.5 py-2.5 bg-emerald-500/20 border border-emerald-400/60 text-emerald-100 text-xs font-black flex items-center justify-between gap-2 shadow-sm">
+                        <span>✅ CAMPO CONFERMATO</span>
                         <span class="px-2 py-0.5 rounded-md bg-emerald-400/25 text-emerald-200 text-[11px] font-extrabold">${escapeHtml(match.court)}</span>
                       </div>`
-                    : `<div class="rounded-xl px-3.5 py-2.5 bg-amber-500/15 border border-amber-400/50 text-amber-200 text-[11px] sm:text-xs font-bold leading-snug flex items-center gap-2">
-                        <span class="text-sm flex-shrink-0" aria-hidden="true">⏳</span>
-                        <span>${isFull ? "Posti chiusi: in attesa di conferma campo dall'amministratore." : "In attesa di chiusura posti e conferma campo dall'amministratore."}</span>
+                    : `<div class="rounded-xl px-3.5 py-2.5 bg-amber-500/15 border border-amber-400/45 text-amber-200 text-[11px] sm:text-xs font-bold leading-snug">
+                        ⏳ In attesa di chiusura posti e conferma admin: il campo non è ancora garantito.
                       </div>`
                 }
               </div>
@@ -2433,11 +2434,8 @@
           modal.classList.remove("hidden");
           modal.classList.add("flex");
         }
-        if (rememberedPlayer.firstName && rememberedPlayer.lastName) {
-          lnEl?.focus();
-        } else {
-          fnEl?.focus();
-        }
+        if (fnEl && !fnEl.value) fnEl.focus();
+        else lnEl?.focus();
       }
 
       function closeBookModal() {
@@ -2512,8 +2510,8 @@
         match.players[slotIndex] = fullName;
         if (!isAdmin) {
           recordDeviceBooking(match.id, slotIndex, devId);
-          saveRememberedPlayer(firstName, lastName);
         }
+        saveRememberedPlayer(firstName, lastName);
         sessionBookedNames.add(normalizeName(fullName));
         const filledCount = match.players.filter(p => String(p || "").trim() !== "").length;
         const nowClosed = filledCount >= maxSlots;
@@ -2761,7 +2759,6 @@
         if (label) label.textContent = isAdmin ? "Admin Attivo" : "Area Admin";
 
         renderMatches();
-        renderMyBookingsSection();
         renderAdminClosedCourtControls();
         renderAdminAlerts();
       }
@@ -2865,15 +2862,19 @@
           document.getElementById("toastBanner")?.classList.add("hidden");
         });
 
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedFilter = btn.getAttribute("data-filter") || "all";
+            syncFilterButtons();
+            renderMatches();
+          });
+        });
+
         document.getElementById("btnMyBookingsQuick")?.addEventListener("click", () => {
-          renderMyBookingsSection();
           const panel = document.getElementById("myBookingsPanel");
-          const items = getMyWeeklyBookings();
-          if (!items.length) {
-            showToast("Non hai ancora prenotazioni attive su questo dispositivo questa settimana.", "info");
-            return;
-          }
-          panel?.classList.toggle("hidden");
+          if (!panel) return;
+          renderMyBookingsSection();
+          panel.classList.toggle("hidden");
         });
 
         document.getElementById("btnCloseMyBookingsPanel")?.addEventListener("click", () => {
@@ -2888,14 +2889,7 @@
           if (fnEl) fnEl.value = "";
           if (lnEl) lnEl.value = "";
           fnEl?.focus();
-        });
-
-        document.querySelectorAll(".filter-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            state.selectedFilter = btn.getAttribute("data-filter") || "all";
-            syncFilterButtons();
-            renderMatches();
-          });
+          renderMyBookingsSection();
         });
 
         document.getElementById("btnResetFilterEmpty")?.addEventListener("click", () => {
