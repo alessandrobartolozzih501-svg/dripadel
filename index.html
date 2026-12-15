@@ -1619,7 +1619,7 @@
         lastCloudSyncStatus = `Sincronizzato con Firebase (${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
         updateEmailSyncBadge();
 
-        const hasChanged = comparable !== lastRemotePayloadJson;
+        const hasChanged = comparable !== lastRemotePayloadJson || isInitialRemoteSnapshot;
         lastRemotePayloadJson = comparable;
 
         if (!isSavingRemote && !pendingCloudSave) {
@@ -1629,9 +1629,7 @@
           state.deviceBookings = normalized.deviceBookings;
           state.chat = normalized.chat;
           state.adminAlerts = normalized.adminAlerts;
-          if (normalized.updatedAt) {
-            state.updatedAt = normalized.updatedAt;
-          }
+          state.updatedAt = Math.max(Number(normalized.updatedAt || 0), Date.now());
         }
 
         if (!days.includes(normalizeIsoDate(state.selectedDate))) {
@@ -1718,7 +1716,14 @@
         if (isSavingRemote || pendingCloudSave) return;
 
         try {
-          const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json?ts=${Date.now()}`, { cache: "no-store" });
+          const bust = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json?ts=${bust}`, {
+            cache: "no-store",
+            headers: {
+              "Cache-Control": "no-cache, no-store, must-revalidate",
+              "Pragma": "no-cache"
+            }
+          });
           if (!res.ok) {
             const errTxt = await res.text().catch(() => "");
             lastCloudSyncStatus = `Errore lettura Firebase HTTP ${res.status}${errTxt ? `: ${errTxt}` : ""}`;
@@ -1749,7 +1754,7 @@
             rtdbEventSource.close();
           }
           if (RTDB_BASE_URL && typeof EventSource !== "undefined") {
-            const es = new EventSource(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json`);
+            const es = new EventSource(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json?ts=${Date.now()}`);
             es.addEventListener("put", () => {
               if (isSavingRemote || pendingCloudSave) return;
               fetchCloudOnce();
@@ -1758,7 +1763,9 @@
               if (isSavingRemote || pendingCloudSave) return;
               fetchCloudOnce();
             });
-            es.onerror = () => {};
+            es.onerror = () => {
+              fetchCloudOnce();
+            };
             rtdbEventSource = es;
           }
         } catch (_) {}
@@ -1766,7 +1773,18 @@
         clearInterval(rtdbPollTimer);
         rtdbPollTimer = setInterval(() => {
           fetchCloudOnce();
-        }, 3000);
+        }, 2000);
+
+        window.addEventListener("focus", () => {
+          fetchCloudOnce();
+        });
+
+        window.addEventListener("online", () => {
+          if (hasPendingLocalChanges) {
+            syncStateToCloud();
+          }
+          fetchCloudOnce();
+        });
 
         document.addEventListener("visibilitychange", () => {
           if (document.hidden) {
@@ -3396,7 +3414,6 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        clearBrowserCachesAndServiceWorkers();
         getOrCreateDeviceId();
         loadRememberedPlayer();
         loadDeviceAdminNotifSetting();
