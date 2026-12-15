@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DRIPADEL — Partite, Quadrangolari, Lezioni & Lezioni Partita</title>
+  <meta name="theme-color" content="#0a2548" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DRIPADEL" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
@@ -131,126 +135,139 @@
     <header class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-slate-900">
-            <svg viewBox="0 0 220 260" class="w-full h-full" role="img" aria-label="Logo DRIPADEL Centro Sportivo Dribbling">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-black flex items-center justify-center">
+            <svg viewBox="0 0 220 250" class="w-full h-full" role="img" aria-label="Logo Dri Padel Centro Sportivo Dribbling">
               <defs>
-                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#3b82f6" />
-                  <stop offset="100%" stop-color="#60a5fa" />
+                <linearGradient id="dpSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#3b82c4" />
+                  <stop offset="100%" stop-color="#5da0d8" />
                 </linearGradient>
-                <linearGradient id="racketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fde047" />
-                  <stop offset="65%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#ea580c" />
+                <linearGradient id="dpRacket" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b" />
+                  <stop offset="55%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#f97316" />
                 </linearGradient>
               </defs>
-              <path d="M110 8 C52 8 14 48 14 106 L14 252 L206 252 L206 106 C206 48 168 8 110 8 Z" fill="#0f172a" stroke="#f8fafc" stroke-width="5" />
-              <path d="M110 16 C58 16 22 52 22 106 L22 190 L198 190 L198 106 C198 52 162 16 110 16 Z" fill="url(#skyGrad)" />
-              <polygon points="62,56 38,94 86,94" fill="#15803d" />
-              <polygon points="62,80 30,124 94,124" fill="#166534" />
-              <polygon points="62,108 24,158 100,158" fill="#14532d" />
-              <rect x="57" y="158" width="10" height="26" fill="#78350f" />
-              <polygon points="104,152 174,116 196,136 126,174" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="2" />
-              <line x1="139" y1="134" x2="161" y2="155" stroke="#ffffff" stroke-width="2" />
-              <g transform="rotate(-24 118 96)">
-                <rect x="34" y="88" width="52" height="16" rx="6" fill="#f97316" stroke="#1e293b" stroke-width="2.5" />
-                <ellipse cx="134" cy="96" rx="54" ry="42" fill="url(#racketGrad)" stroke="#1e293b" stroke-width="3" />
-                <g fill="#0284c7" opacity="0.85">
-                  <circle cx="116" cy="78" r="3" /><circle cx="128" cy="78" r="3" /><circle cx="140" cy="78" r="3" /><circle cx="152" cy="78" r="3" />
-                  <circle cx="110" cy="90" r="3" /><circle cx="122" cy="90" r="3" /><circle cx="134" cy="90" r="3" /><circle cx="146" cy="90" r="3" /><circle cx="158" cy="90" r="3" />
-                  <circle cx="110" cy="102" r="3" /><circle cx="122" cy="102" r="3" /><circle cx="134" cy="102" r="3" /><circle cx="146" cy="102" r="3" /><circle cx="158" cy="102" r="3" />
-                  <circle cx="116" cy="114" r="3" /><circle cx="128" cy="114" r="3" /><circle cx="140" cy="114" r="3" /><circle cx="152" cy="114" r="3" />
+              <rect width="220" height="250" fill="#05070a" />
+              <path d="M110 8 C46 8 8 54 8 112 C8 148 22 174 34 186 L34 244 L186 244 L186 186 C198 174 212 148 212 112 C212 54 174 8 110 8 Z" fill="url(#dpSky)" stroke="#f8fafc" stroke-width="2.5" />
+              <rect x="65" y="156" width="10" height="22" fill="#7c4a1e" />
+              <polygon points="70,48 48,84 92,84" fill="#1b7a43" />
+              <polygon points="70,68 42,108 98,108" fill="#176b3a" />
+              <polygon points="70,92 35,134 105,134" fill="#145c32" />
+              <polygon points="70,116 28,162 112,162" fill="#114f2b" />
+              <path d="M32 176 L188 176 L188 184 L32 184 Z" fill="#1a7f37" />
+              <g transform="translate(96, 108)">
+                <polygon points="6,44 68,12 96,28 34,62" fill="#1d6fb8" stroke="#1e293b" stroke-width="1.5" />
+                <line x1="37" y1="28" x2="65" y2="45" stroke="#ffffff" stroke-width="1.6" />
+                <line x1="20" y1="37" x2="48" y2="54" stroke="#ffffff" stroke-width="1" />
+                <line x1="53" y1="20" x2="81" y2="37" stroke="#ffffff" stroke-width="1" />
+                <polygon points="6,44 6,24 68,-8 68,12" fill="#93c5fd" fill-opacity="0.28" stroke="#334155" stroke-width="1.2" />
+                <polygon points="68,-8 96,8 96,28 68,12" fill="#93c5fd" fill-opacity="0.28" stroke="#334155" stroke-width="1.2" />
+              </g>
+              <g transform="rotate(-26 112 94)">
+                <path d="M18 90 C8 84 8 104 18 98" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" />
+                <rect x="20" y="86" width="44" height="16" rx="5" fill="#f97316" stroke="#111827" stroke-width="2.2" />
+                <path d="M64 86 L86 72 L86 116 L64 102 Z" fill="#fbbf24" stroke="#111827" stroke-width="2.2" />
+                <polygon points="71,88 83,81 83,107 71,100" fill="url(#dpSky)" stroke="#111827" stroke-width="1.8" />
+                <ellipse cx="132" cy="94" rx="52" ry="44" fill="url(#dpRacket)" stroke="#111827" stroke-width="2.6" />
+                <g fill="#3b82c4" stroke="#111827" stroke-width="1">
+                  <circle cx="110" cy="74" r="3" /><circle cx="122" cy="72" r="3" /><circle cx="134" cy="72" r="3" /><circle cx="146" cy="74" r="3" />
+                  <circle cx="104" cy="84" r="3" /><circle cx="116" cy="84" r="3" /><circle cx="128" cy="84" r="3" /><circle cx="140" cy="84" r="3" /><circle cx="152" cy="84" r="3" />
+                  <circle cx="102" cy="94" r="3" /><circle cx="114" cy="94" r="3" /><circle cx="126" cy="94" r="3" /><circle cx="138" cy="94" r="3" /><circle cx="150" cy="94" r="3" /><circle cx="162" cy="94" r="3" />
+                  <circle cx="104" cy="104" r="3" /><circle cx="116" cy="104" r="3" /><circle cx="128" cy="104" r="3" /><circle cx="140" cy="104" r="3" /><circle cx="152" cy="104" r="3" />
+                  <circle cx="110" cy="114" r="3" /><circle cx="122" cy="116" r="3" /><circle cx="134" cy="116" r="3" /><circle cx="146" cy="114" r="3" />
                 </g>
               </g>
-              <circle cx="174" cy="108" r="16" fill="#bef264" stroke="#1e293b" stroke-width="2.5" />
-              <path d="M166 111 Q174 118 182 111" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
-              <circle cx="169" cy="105" r="1.8" fill="#1e293b" />
-              <circle cx="179" cy="105" r="1.8" fill="#1e293b" />
-              <rect x="20" y="182" width="180" height="64" rx="6" fill="#15803d" />
-              <rect x="28" y="190" width="164" height="48" rx="4" fill="#ffffff" />
-              <text x="110" y="207" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="14" fill="#1d4ed8">CENTRO SPORTIVO</text>
-              <text x="110" y="229" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="21" fill="#15803d">DRIBBLING</text>
+              <g transform="rotate(-14 134 78)">
+                <text x="132" y="64" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="33" fill="#1e3a8a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Dri</text>
+                <text x="136" y="96" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="33" fill="#2563eb" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Padel</text>
+              </g>
+              <g transform="translate(174, 108)">
+                <circle cx="0" cy="0" r="14" fill="#d9f99d" stroke="#111827" stroke-width="2" />
+                <path d="M-11 -5 Q0 -11 11 -5" fill="none" stroke="#ffffff" stroke-width="2" />
+                <circle cx="-4" cy="-1" r="1.5" fill="#111827" />
+                <circle cx="4" cy="-1" r="1.5" fill="#111827" />
+                <path d="M-6 4 Q0 10 6 4" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" />
+              </g>
+              <rect x="34" y="180" width="152" height="64" fill="#15803d" />
+              <rect x="40" y="186" width="140" height="52" rx="3" fill="#ffffff" />
+              <text x="110" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="13.5" fill="#1d4ed8">CENTRO SPORTIVO</text>
+              <text x="110" y="230" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#15803d">DRIBBLING</text>
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">DRIPADEL</h1>
-              <span id="deviceBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-400/20 text-sky-300 border border-sky-400/40">Modalità PC</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/40">Settimanale (7gg)</span>
-              <span id="realtimeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-lime-400/15 text-lime-300 border border-lime-400/35">Auto-Sync Live</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Partite, Quadrangolari, Lezioni & Lezioni Partita • Via Giuseppe Cerbara, 35 - Roma</p>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">DRIPADEL</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Partite, Quadrangolari, Lezioni &amp; Lezioni Partita • Via Giuseppe Cerbara, 35 - Roma</p>
             <p class="text-xs text-lime-300/90 font-medium mt-0.5">Maestri: Alessandro e Fabrizio Bartolozzi • Tel: 342 188 1563</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <button id="btnInstallApp" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-lg transition cursor-pointer">
-            Installa App
+          <button id="btnInstallApp" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
+            <span>📲</span>
+            <span id="installAppLabel">Installa App</span>
           </button>
-          <button id="btnToggleAdmin" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
-            <span id="adminBtnIcon">🔒</span>
-            <span id="adminBtnLabel">Area Admin</span>
-          </button>
-          <button id="btnResetDemo" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 transition cursor-pointer">
-            Ripristina Settimana
+          <button id="btnContacts" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white hover:bg-slate-100 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
+            <span>📞</span>
+            <span>Contatti</span>
           </button>
         </div>
       </div>
 
+      <section id="adminPanel" class="hidden mt-5 pt-5 border-t border-slate-700/70 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">🛠️ Pannello Amministratore DRIPADEL</h2>
+            <p class="text-xs text-slate-300">Crea o modifica partite, quadrangolari, lezioni e lezioni partita, conferma i campi chiusi e controlla gli avvisi.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnOpenNewMatch" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow transition cursor-pointer">
+              + Nuovo Evento
+            </button>
+            <button id="btnChangePin" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
+              Cambia PIN
+            </button>
+            <button id="btnLockAdmin" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition cursor-pointer">
+              Esci Admin
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">📩 Conferma Campi Chiusi &amp; Notifiche Mail</h3>
+              <p class="text-xs text-slate-400">Destinatario notifiche: <span class="text-sky-300 font-semibold">alessandrobartolozzih501@gmail.com</span></p>
+              <p id="emailSyncStatusText" class="text-xs font-bold text-emerald-300 mt-0.5"></p>
+              <p id="cloudSyncStatusText" class="text-xs font-extrabold text-sky-300 mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnTestMail" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer">
+                Invia Mail di Prova
+              </button>
+              <button id="btnClearAdminAlerts" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                Pulisci Avvisi
+              </button>
+            </div>
+          </div>
+          <div id="adminClosedCourtSection" class="space-y-2"></div>
+          <div id="adminAlertsList" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+      </section>
+
       <div class="mt-4 pt-4 border-t border-slate-700/70 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-slate-200">
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-lime-300">Nome e Cognome obbligatori:</strong> due caselle separate; niente doppio posto sullo stesso evento o su fasce orarie sovrapposte dello stesso giorno.
+        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5 flex items-center">
+          <p><strong class="text-lime-300">Nome e Cognome obbligatori</strong> <span class="text-slate-300">(l'utente può prenotare un solo posto per ogni evento).</span></p>
         </div>
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-sky-300">Disdetta gratuita fino a 8 ore prima:</strong> entro 8 ore dall'orario dell'evento la disdetta è bloccata per i giocatori (gestibile dall'Admin).
+        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5 flex items-center">
+          <p><strong class="text-sky-300">Disdetta gratuita fino a 8 ore prima</strong></p>
         </div>
-        <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5">
-          <strong class="text-amber-300">Campo & Conferma:</strong> il campo non è garantito finché non si chiudono i posti e viene confermato dall'amministratore.
+        <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl px-3.5 py-2.5 flex items-center gap-2 shadow-sm">
+          <span class="text-base leading-none flex-shrink-0" aria-hidden="true">⚠️</span>
+          <p class="font-bold text-amber-200 leading-snug">Il campo non è garantito finché non si chiudono i posti e viene confermato dall'amministratore.</p>
         </div>
       </div>
     </header>
-
-    <section id="adminPanel" class="hidden glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl border-amber-400/40 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
-        <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-amber-300">🛠️ Pannello Amministratore DRIPADEL</h2>
-          <p class="text-xs text-slate-300">Crea o modifica partite, quadrangolari, lezioni e lezioni partita, conferma i campi chiusi e controlla gli avvisi.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOpenNewMatch" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow transition cursor-pointer">
-            + Nuovo Evento
-          </button>
-          <button id="btnChangePin" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition cursor-pointer">
-            Cambia PIN
-          </button>
-          <button id="btnLockAdmin" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 transition cursor-pointer">
-            Esci Admin
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-slate-900/80 border border-slate-700/70 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">📩 Conferma Campi Chiusi & Notifiche Mail</h3>
-            <p class="text-xs text-slate-400">Destinatario notifiche: <span class="text-sky-300 font-semibold">alessandrobartolozzih501@gmail.com</span></p>
-            <p id="emailSyncStatusText" class="text-xs font-bold text-emerald-300 mt-0.5"></p>
-            <p id="cloudSyncStatusText" class="text-xs font-extrabold text-sky-300 mt-0.5"></p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btnTestMail" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer">
-              Invia Mail di Prova
-            </button>
-            <button id="btnClearAdminAlerts" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
-              Pulisci Avvisi
-            </button>
-          </div>
-        </div>
-        <div id="adminClosedCourtSection" class="space-y-2"></div>
-        <div id="adminAlertsList" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
-      </div>
-    </section>
 
     <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -261,29 +278,20 @@
 
         <div id="typeFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
           <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti</button>
-          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Partite (4)</button>
-          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Quadrangolari (8)</button>
-          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezioni (3)</button>
-          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">Lezione Partita (4)</button>
+          <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎾 Partite</button>
+          <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🏆 Quadrangolari</button>
+          <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎓 Lezioni</button>
+          <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🤝 Lezione Partita</button>
         </div>
       </div>
 
       <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
-    <main class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-lime-300">Sfoglia Eventi Aperti</span>
-        <div class="flex items-center gap-2">
-          <span id="carouselCounter" class="text-xs font-bold text-slate-300"></span>
-          <button id="btnSlidePrev" type="button" aria-label="Evento precedente" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold border border-slate-700 flex items-center justify-center transition cursor-pointer">◀</button>
-          <button id="btnSlideNext" type="button" aria-label="Evento successivo" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold border border-slate-700 flex items-center justify-center transition cursor-pointer">▶</button>
-        </div>
-      </div>
-      <div id="matchesGrid" class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 scroll-smooth"></div>
-      <div id="carouselDots" class="flex items-center justify-center gap-1.5 pt-1"></div>
-      <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-3">
-        <p class="text-lg font-bold text-white">Nessun evento trovato per questo giorno o filtro</p>
+    <main>
+      <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-2">
+        <p class="text-lg font-bold text-white">Nessun evento in programma per questo giorno</p>
         <p class="text-sm text-slate-300">Seleziona un altro giorno della settimana o cambia categoria.</p>
       </div>
     </main>
@@ -291,7 +299,7 @@
     <section class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold text-white">💬 Bacheca & Chat Soci DRIPADEL</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">💬 Bacheca &amp; Chat Soci DRIPADEL</h2>
           <p class="text-xs text-slate-300">Cerchi un quarto giocatore, vuoi scambiare orario o chiedere info ai maestri? Scrivi qui.</p>
         </div>
         <span class="text-xs font-semibold text-lime-300 bg-lime-400/10 border border-lime-400/30 px-3 py-1 rounded-full self-start sm:self-auto">
@@ -330,9 +338,15 @@
         <p class="font-bold text-white">DRIPADEL — Centro Sportivo Dribbling</p>
         <p>Via Giuseppe Cerbara, 35 - Roma • Maestri: Alessandro e Fabrizio Bartolozzi</p>
       </div>
-      <div class="sm:text-right">
-        <p class="font-semibold text-lime-300">Info & Segreteria: 342 188 1563</p>
-        <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio</p>
+      <div class="flex flex-col sm:items-end gap-2">
+        <div class="sm:text-right">
+          <p class="font-semibold text-lime-300">Info &amp; Segreteria: 342 188 1563</p>
+          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio</p>
+        </div>
+        <button id="btnToggleAdmin" type="button" class="self-start sm:self-end px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-amber-400/20 text-slate-400 hover:text-amber-300 border border-slate-700/80 hover:border-amber-400/40 transition flex items-center gap-1.5 cursor-pointer">
+          <span id="adminBtnIcon">🔒</span>
+          <span id="adminBtnLabel">Area Admin</span>
+        </button>
       </div>
     </footer>
   </div>
@@ -349,18 +363,6 @@
       </div>
 
       <div id="bookModalError" class="hidden rounded-2xl px-3.5 py-2.5 bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-bold leading-relaxed"></div>
-
-      <div id="calendarSaveBox" class="hidden rounded-2xl p-4 bg-emerald-950/60 border border-emerald-400/40 space-y-3">
-        <p id="calendarSaveText" class="text-xs sm:text-sm font-bold text-emerald-100 leading-relaxed"></p>
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" id="btnAddToPhoneCalendar" class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow transition cursor-pointer">
-            📅 Segna sul Calendario
-          </button>
-          <button type="button" id="btnCloseAfterCalendar" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
-            Chiudi
-          </button>
-        </div>
-      </div>
 
       <form id="bookForm" class="space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -534,6 +536,102 @@
     </div>
   </div>
 
+  <!-- Modale Contatti Prenotazioni & Maestri -->
+  <div id="contactsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-slate-600/60 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-lime-300">DRIPADEL • Contatti</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Prenotazioni &amp; Maestri</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Via Giuseppe Cerbara, 35 - Roma</p>
+        </div>
+        <button id="closeContactsModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-sm">
+        <div class="rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700/80 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-lime-300">Prenotazioni &amp; Segreteria</p>
+            <p class="text-sm font-black text-white mt-0.5">342 188 1563</p>
+          </div>
+          <a href="tel:3421881563" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 transition">
+            Chiama
+          </a>
+        </div>
+
+        <div class="rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700/80 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-sky-300">Maestro Alessandro Bartolozzi</p>
+            <p class="text-sm font-black text-white mt-0.5">342 188 1563</p>
+          </div>
+          <a href="tel:3421881563" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 transition">
+            Chiama
+          </a>
+        </div>
+
+        <div class="rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700/80 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Maestro Fabrizio Bartolozzi</p>
+            <p class="text-sm font-black text-white mt-0.5">342 188 1563</p>
+          </div>
+          <a href="tel:3421881563" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition">
+            Chiama
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" id="closeContactsModalBtn" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Installa App (Android, iOS & PC) -->
+  <div id="installAppModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-yellow-400/50 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">App Web DRIPADEL</span>
+          <h3 class="text-lg font-black text-white mt-0.5">Installa su Cellulare o PC</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Aggiungi DRIPADEL alla schermata Home o al Desktop per aprirla con un tocco.</p>
+        </div>
+        <button id="closeInstallAppModal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div id="installPromptDirectBox" class="hidden rounded-2xl p-3.5 bg-lime-400/15 border border-lime-400/40 space-y-2">
+        <p class="text-xs font-bold text-lime-200">Il tuo dispositivo supporta l'installazione diretta con un clic:</p>
+        <button id="btnTriggerNativeInstall" type="button" class="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow cursor-pointer">
+          📲 Installa Subito DRIPADEL
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-200">
+        <div class="rounded-2xl p-3 bg-slate-900/90 border border-slate-700/80 space-y-1">
+          <p class="font-extrabold text-lime-300">🤖 Android (Chrome / Samsung Internet)</p>
+          <p class="text-slate-300">Tocca i <strong>3 puntini (⋮)</strong> in alto a destra e seleziona <strong>"Installa app"</strong> oppure <strong>"Aggiungi a schermata Home"</strong>.</p>
+        </div>
+
+        <div class="rounded-2xl p-3 bg-slate-900/90 border border-slate-700/80 space-y-1">
+          <p class="font-extrabold text-sky-300">🍎 iPhone / iPad (Safari)</p>
+          <p class="text-slate-300">Tocca il tasto <strong>Condividi (□↑)</strong> in basso, scorri e seleziona <strong>"Aggiungi alla schermata Home"</strong>, poi conferma con <strong>Aggiungi</strong>.</p>
+        </div>
+
+        <div class="rounded-2xl p-3 bg-slate-900/90 border border-slate-700/80 space-y-1">
+          <p class="font-extrabold text-amber-300">💻 PC Windows / Mac (Chrome / Edge)</p>
+          <p class="text-slate-300">Clicca sull'icona <strong>Installa (⊕)</strong> a destra nella barra dell'indirizzo del browser oppure apri il menu <strong>⋮ → Salva e condividi → Installa pagina come app</strong>.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" id="closeInstallAppModalBtn" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">
+          Ho capito
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -544,7 +642,6 @@
       const EMAILJS_TEMPLATE_ID = "template_kax9jky";
 
       const STORAGE_KEY = "dripadel_state_v4";
-      const SITE_BUILD_KEY = "dripadel_site_build_signature";
       const DEFAULT_PIN = "1234";
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
@@ -561,7 +658,6 @@
 
       let isAdmin = false;
       let pendingBookTarget = null;
-      let lastBookedCalendarMatch = null;
       let editingMatchId = null;
       let lastEmailSyncStatus = `Pronto per invio a ${NOTIFICATION_EMAIL}`;
       let lastCloudSyncStatus = "Connessione al database in corso...";
@@ -571,9 +667,77 @@
       let pendingCloudSave = false;
       let hasPendingLocalChanges = false;
       let lastRemotePayloadJson = "";
-      let siteBuildSignature = "";
-      let versionCheckTimer = null;
-      let isReloadingForUpdate = false;
+      let deferredInstallPrompt = null;
+
+      function setupPwaInstallSupport() {
+        try {
+          const manifest = {
+            name: "DRIPADEL — Centro Sportivo Dribbling",
+            short_name: "DRIPADEL",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#07172c",
+            theme_color: "#0a2548",
+            icons: [
+              {
+                src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0a2548"/><circle cx="96" cy="96" r="56" fill="#a3e635"/><text x="96" y="106" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#07172c">DRI</text></svg>'),
+                sizes: "192x192",
+                type: "image/svg+xml"
+              }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const manifestUrl = URL.createObjectURL(blob);
+          const link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = manifestUrl;
+          document.head.appendChild(link);
+        } catch (_) {}
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const directBox = document.getElementById("installPromptDirectBox");
+          if (directBox) directBox.classList.remove("hidden");
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          const label = document.getElementById("installAppLabel");
+          if (label) label.textContent = "App Installata";
+          closeInstallAppModal();
+          showToast("DRIPADEL installata sul dispositivo!", "success");
+        });
+      }
+
+      function openInstallAppModal() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then((choice) => {
+            if (choice && choice.outcome === "accepted") {
+              deferredInstallPrompt = null;
+            }
+          }).catch(() => {});
+          return;
+        }
+        const modal = document.getElementById("installAppModal");
+        const directBox = document.getElementById("installPromptDirectBox");
+        if (directBox) {
+          directBox.classList.toggle("hidden", !deferredInstallPrompt);
+        }
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+
+      function closeInstallAppModal() {
+        const modal = document.getElementById("installAppModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      }
 
       function initEmailJsClient() {
         try {
@@ -621,16 +785,6 @@
             cloudEl.className = "text-xs font-extrabold text-sky-300 mt-0.5";
           }
         }
-        const rtBadge = document.getElementById("realtimeBadge");
-        if (rtBadge) {
-          if (lastCloudSyncStatus.includes("Errore")) {
-            rtBadge.textContent = "Verifica Regole Firebase";
-          } else if (hasPendingLocalChanges || isSavingRemote) {
-            rtBadge.textContent = "Salvataggio...";
-          } else {
-            rtBadge.textContent = "Auto-Sync Live";
-          }
-        }
       }
 
       function getNext7Days() {
@@ -651,11 +805,11 @@
       function formatItalianDateLabel(isoDate) {
         const [y, m, d] = isoDate.split("-").map(Number);
         const dt = new Date(y, (m || 1) - 1, d || 1);
-        const weekdayFull = dt.toLocaleDateString("it-IT", { weekday: "long" });
+        const weekday = dt.toLocaleDateString("it-IT", { weekday: "short" });
         const dayNum = String(dt.getDate()).padStart(2, "0");
         const monthShort = dt.toLocaleDateString("it-IT", { month: "short" });
         return {
-          weekday: weekdayFull.charAt(0).toUpperCase() + weekdayFull.slice(1),
+          weekday: weekday.charAt(0).toUpperCase() + weekday.slice(1).replace(".", ""),
           dayMonth: `${dayNum} ${monthShort}`,
           full: dt.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
         };
@@ -663,9 +817,9 @@
 
       function escapeHtml(str) {
         return String(str || "")
-          .replace(/&/g, "&")
-          .replace(/</g, "<")
-          .replace(/>/g, ">")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
       }
@@ -710,68 +864,6 @@
         return "Partita";
       }
 
-      function getCalendarActivityText(type) {
-        if (type === "lezione") return "una lezione";
-        if (type === "lezione_partita") return "una lezione partita";
-        if (type === "quadrangolare") return "un quadrangolare";
-        return "una partita";
-      }
-
-      function formatShortItalianDate(isoDate) {
-        const [y, m, d] = String(isoDate || "").split("-").map(Number);
-        const dt = new Date(y || 2026, (m || 1) - 1, d || 1);
-        return dt.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
-      }
-
-      function buildPhoneCalendarReminderNote(match) {
-        const dayText = formatShortItalianDate(match.date);
-        const timeText = String(match.time || "");
-        const activityText = getCalendarActivityText(match.type);
-        return `Ricordati il giorno ${dayText} alle ore ${timeText} che hai ${activityText}.`;
-      }
-
-      function downloadMatchCalendarFile(match) {
-        if (!match || !match.date || !match.time) return;
-        const [y, mo, d] = match.date.split("-").map(Number);
-        const [hh, mm] = match.time.split(":").map(Number);
-        const startDt = new Date(y, (mo || 1) - 1, d || 1, hh || 0, mm || 0, 0);
-        const durationMin = getEventDurationMinutes(match.type);
-        const endDt = new Date(startDt.getTime() + durationMin * 60000);
-
-        const pad2 = (n) => String(n).padStart(2, "0");
-        const toIcsLocal = (dt) =>
-          `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}T${pad2(dt.getHours())}${pad2(dt.getMinutes())}00`;
-
-        const reminderText = buildPhoneCalendarReminderNote(match);
-        const summary = `DRIPADEL — ${formatTypeLabel(match.type)}`;
-
-        const icsContent = [
-          "BEGIN:VCALENDAR",
-          "VERSION:2.0",
-          "PRODID:-//DRIPADEL//Calendario//IT",
-          "BEGIN:VEVENT",
-          `UID:dripadel-${match.id}-${Date.now()}@dripadel.local`,
-          `DTSTAMP:${toIcsLocal(new Date())}`,
-          `DTSTART:${toIcsLocal(startDt)}`,
-          `DTEND:${toIcsLocal(endDt)}`,
-          `SUMMARY:${summary}`,
-          `DESCRIPTION:${reminderText}`,
-          "END:VEVENT",
-          "END:VCALENDAR"
-        ].join("\r\n");
-
-        const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `dripadel-${match.date}-${String(match.time).replace(":", "")}.ics`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      // Restores initial 7-day seed matches, chat, and alerts when storage/cloud is empty or reset.
       function buildSeedState() {
         const days = getNext7Days();
         const d0 = days[0];
@@ -1107,122 +1199,6 @@
         });
       }
 
-      function computeSourceSignature(sourceText) {
-        let hash = 2166136261;
-        for (let i = 0; i < sourceText.length; i++) {
-          hash ^= sourceText.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        return `${sourceText.length}:${(hash >>> 0).toString(16)}`;
-      }
-
-      function purgeBrowserCachesAndReload() {
-        if (isReloadingForUpdate) return;
-        isReloadingForUpdate = true;
-
-        const cleanupAndReload = () => {
-          try {
-            if ("serviceWorker" in navigator && navigator.serviceWorker.getRegistrations) {
-              navigator.serviceWorker.getRegistrations().then((regs) => {
-                regs.forEach((reg) => reg.unregister().catch(() => {}));
-              }).catch(() => {});
-            }
-          } catch (_) {}
-
-          try {
-            if (window.caches && typeof window.caches.keys === "function") {
-              window.caches.keys().then((keys) => {
-                Promise.all(keys.map((k) => window.caches.delete(k).catch(() => {}))).finally(() => {
-                  const nextUrl = new URL(window.location.href);
-                  nextUrl.searchParams.set("_v", Date.now().toString());
-                  window.location.replace(nextUrl.toString());
-                });
-              }).catch(() => {
-                window.location.reload(true);
-              });
-              return;
-            }
-          } catch (_) {}
-
-          try {
-            const nextUrl = new URL(window.location.href);
-            nextUrl.searchParams.set("_v", Date.now().toString());
-            window.location.replace(nextUrl.toString());
-          } catch (_) {
-            window.location.reload();
-          }
-        };
-
-        if (hasPendingLocalChanges) {
-          syncStateToCloud().finally(cleanupAndReload);
-        } else {
-          cleanupAndReload();
-        }
-      }
-
-      async function checkForSiteUpdate() {
-        if (isReloadingForUpdate) return;
-        try {
-          const bustUrl = `${window.location.pathname || "./"}${window.location.search ? window.location.search + "&" : "?"}_chk=${Date.now()}`;
-          const res = await fetch(bustUrl, {
-            cache: "no-store",
-            headers: {
-              "Cache-Control": "no-cache, no-store, must-revalidate",
-              "Pragma": "no-cache"
-            }
-          });
-          if (!res.ok) return;
-          const htmlText = await res.text();
-          if (!htmlText || !htmlText.includes("DRIPADEL")) return;
-
-          const latestSignature = computeSourceSignature(htmlText);
-          if (!siteBuildSignature) {
-            siteBuildSignature = latestSignature;
-            try {
-              sessionStorage.setItem(SITE_BUILD_KEY, latestSignature);
-            } catch (_) {}
-            return;
-          }
-
-          if (latestSignature !== siteBuildSignature) {
-            siteBuildSignature = latestSignature;
-            try {
-              sessionStorage.setItem(SITE_BUILD_KEY, latestSignature);
-            } catch (_) {}
-            showToast("Rilevata una nuova versione del sito: aggiornamento automatico in corso...", "info");
-            setTimeout(() => {
-              purgeBrowserCachesAndReload();
-            }, 900);
-          }
-        } catch (_) {}
-      }
-
-      function startAutoVersionWatcher() {
-        try {
-          const cachedSig = sessionStorage.getItem(SITE_BUILD_KEY);
-          if (cachedSig) {
-            siteBuildSignature = cachedSig;
-          } else {
-            siteBuildSignature = computeSourceSignature(document.documentElement.outerHTML || "");
-            sessionStorage.setItem(SITE_BUILD_KEY, siteBuildSignature);
-          }
-        } catch (_) {
-          siteBuildSignature = computeSourceSignature(document.documentElement.outerHTML || "");
-        }
-
-        checkForSiteUpdate();
-        clearInterval(versionCheckTimer);
-        versionCheckTimer = setInterval(() => {
-          checkForSiteUpdate();
-        }, 25000);
-
-        document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) {
-            checkForSiteUpdate();
-          }
-        });
-      }
-
       function loadState() {
         const days = getNext7Days();
         const seed = buildSeedState();
@@ -1406,13 +1382,6 @@
         }
       }
 
-      function updateDeviceBadge() {
-        const badge = document.getElementById("deviceBadge");
-        if (!badge) return;
-        const isMobile = window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        badge.textContent = isMobile ? "Modalità Mobile" : "Modalità PC";
-      }
-
       function syncFilterButtons() {
         document.querySelectorAll(".filter-btn").forEach(b => {
           const active = b.getAttribute("data-filter") === state.selectedFilter;
@@ -1476,40 +1445,6 @@
         });
       }
 
-      function updateCarouselCounter(totalCount) {
-        const grid = document.getElementById("matchesGrid");
-        const counter = document.getElementById("carouselCounter");
-        const dotsWrap = document.getElementById("carouselDots");
-        if (!grid || !counter || !dotsWrap) return;
-
-        if (!totalCount) {
-          counter.textContent = "";
-          dotsWrap.innerHTML = "";
-          return;
-        }
-
-        const firstCard = grid.querySelector("article");
-        const step = firstCard ? firstCard.getBoundingClientRect().width + 16 : grid.clientWidth;
-        const activeIdx = step > 0 ? Math.min(totalCount - 1, Math.max(0, Math.round(grid.scrollLeft / step))) : 0;
-        counter.textContent = `Evento ${activeIdx + 1} di ${totalCount}`;
-
-        dotsWrap.innerHTML = Array.from({ length: totalCount }, (_, i) => {
-          const active = i === activeIdx;
-          return `<button type="button" data-slide-dot="${i}" aria-label="Vai all'evento ${i + 1}" class="h-2.5 rounded-full transition-all cursor-pointer ${
-            active ? "w-6 bg-lime-400" : "w-2.5 bg-slate-600 hover:bg-slate-500"
-          }"></button>`;
-        }).join("");
-
-        dotsWrap.querySelectorAll("[data-slide-dot]").forEach(dot => {
-          dot.addEventListener("click", () => {
-            const idx = Number(dot.getAttribute("data-slide-dot"));
-            if (step > 0) {
-              grid.scrollTo({ left: idx * step, behavior: "smooth" });
-            }
-          });
-        });
-      }
-
       function renderMatches() {
         const grid = document.getElementById("matchesGrid");
         const emptyState = document.getElementById("emptyState");
@@ -1523,7 +1458,6 @@
         if (!list.length) {
           grid.innerHTML = "";
           emptyState.classList.remove("hidden");
-          updateCarouselCounter(0);
           return;
         }
 
@@ -1556,7 +1490,7 @@
                   </div>
                   ${
                     lockedBy8h
-                      ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0" title="Disdetta bloccata entro 8 ore">Bloccato <8h</span>`
+                      ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0" title="Disdetta bloccata entro 8 ore">Bloccato &lt;8h</span>`
                       : `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition flex-shrink-0 cursor-pointer">
                           Disdici
                         </button>`
@@ -1582,7 +1516,7 @@
           }).join("");
 
           return `
-            <article class="glass-card flex-shrink-0 w-full md:w-[calc(50%-0.5rem)] xl:w-[calc(33.333%-0.67rem)] snap-start rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+            <article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -1636,9 +1570,6 @@
           `;
         }).join("");
 
-        grid.scrollLeft = 0;
-        updateCarouselCounter(list.length);
-
         grid.querySelectorAll("[data-book-match]").forEach(btn => {
           btn.addEventListener("click", () => {
             openBookModal(btn.getAttribute("data-book-match"), Number(btn.getAttribute("data-book-slot")));
@@ -1668,14 +1599,11 @@
         const match = state.matches[matchId];
         if (!match) return;
         pendingBookTarget = { matchId, slotIndex };
-        lastBookedCalendarMatch = null;
 
         const modal = document.getElementById("bookModal");
         const title = document.getElementById("bookModalTitle");
         const subtitle = document.getElementById("bookModalSubtitle");
         const errBox = document.getElementById("bookModalError");
-        const calBox = document.getElementById("calendarSaveBox");
-        const bookForm = document.getElementById("bookForm");
         const firstInput = document.getElementById("playerFirstName");
         const lastInput = document.getElementById("playerLastName");
 
@@ -1685,8 +1613,6 @@
           errBox.textContent = "";
           errBox.classList.add("hidden");
         }
-        if (calBox) calBox.classList.add("hidden");
-        if (bookForm) bookForm.classList.remove("hidden");
         if (firstInput) firstInput.value = "";
         if (lastInput) lastInput.value = "";
 
@@ -1698,7 +1624,6 @@
       function closeBookModal() {
         const modal = document.getElementById("bookModal");
         pendingBookTarget = null;
-        lastBookedCalendarMatch = null;
         if (modal) {
           modal.classList.add("hidden");
           modal.classList.remove("flex");
@@ -1754,20 +1679,11 @@
           match.courtConfirmed = false;
         }
 
-        lastBookedCalendarMatch = { ...match };
         saveState();
+        closeBookModal();
         renderDayTabs();
         renderMatches();
         renderAdminClosedCourtControls();
-
-        const bookForm = document.getElementById("bookForm");
-        const calBox = document.getElementById("calendarSaveBox");
-        const calText = document.getElementById("calendarSaveText");
-        if (bookForm) bookForm.classList.add("hidden");
-        if (calText) {
-          calText.textContent = `Posto prenotato! Vuoi segnarlo sul calendario del telefono? ${buildPhoneCalendarReminderNote(match)}`;
-        }
-        if (calBox) calBox.classList.remove("hidden");
 
         if (filledCount >= maxSlots) {
           sendClosedCourtEmail(match, fullName, filledCount, maxSlots);
@@ -1852,10 +1768,10 @@
                 ${
                   isConfirmed
                     ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
-                        ✅ Evento Chiuso & Campo Prenotato
+                        ✅ Evento Chiuso &amp; Campo Prenotato
                       </span>`
                     : `<button type="button" data-confirm-court="${match.id}" class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow-lg transition cursor-pointer">
-                        Conferma Evento Chiuso & Campo Prenotato
+                        Conferma Evento Chiuso &amp; Campo Prenotato
                       </button>`
                 }
               </div>
@@ -2056,6 +1972,22 @@
         }
       }
 
+      function openContactsModal() {
+        const modal = document.getElementById("contactsModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+
+      function closeContactsModal() {
+        const modal = document.getElementById("contactsModal");
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      }
+
       function renderAdminAlerts() {
         const list = document.getElementById("adminAlertsList");
         if (!list) return;
@@ -2120,32 +2052,6 @@
           document.getElementById("toastBanner")?.classList.add("hidden");
         });
 
-        document.getElementById("btnInstallApp")?.addEventListener("click", () => {
-          showToast("Per installare DRIPADEL: dal menu del browser scegli 'Aggiungi a schermata Home' o 'Installa app'.", "info");
-        });
-
-        const gridEl = document.getElementById("matchesGrid");
-        gridEl?.addEventListener("scroll", () => {
-          const count = gridEl.querySelectorAll("article").length;
-          updateCarouselCounter(count);
-        }, { passive: true });
-
-        document.getElementById("btnSlidePrev")?.addEventListener("click", () => {
-          const grid = document.getElementById("matchesGrid");
-          if (!grid) return;
-          const firstCard = grid.querySelector("article");
-          const step = firstCard ? firstCard.getBoundingClientRect().width + 16 : grid.clientWidth;
-          grid.scrollBy({ left: -step, behavior: "smooth" });
-        });
-
-        document.getElementById("btnSlideNext")?.addEventListener("click", () => {
-          const grid = document.getElementById("matchesGrid");
-          if (!grid) return;
-          const firstCard = grid.querySelector("article");
-          const step = firstCard ? firstCard.getBoundingClientRect().width + 16 : grid.clientWidth;
-          grid.scrollBy({ left: step, behavior: "smooth" });
-        });
-
         document.querySelectorAll(".filter-btn").forEach(btn => {
           btn.addEventListener("click", () => {
             state.selectedFilter = btn.getAttribute("data-filter") || "all";
@@ -2171,6 +2077,21 @@
 
         document.getElementById("btnChangePin")?.addEventListener("click", openChangePinModal);
         document.getElementById("cancelChangePinModal")?.addEventListener("click", closeChangePinModal);
+        document.getElementById("btnInstallApp")?.addEventListener("click", openInstallAppModal);
+        document.getElementById("closeInstallAppModal")?.addEventListener("click", closeInstallAppModal);
+        document.getElementById("closeInstallAppModalBtn")?.addEventListener("click", closeInstallAppModal);
+        document.getElementById("btnTriggerNativeInstall")?.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          try {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+          } catch (_) {}
+          deferredInstallPrompt = null;
+          closeInstallAppModal();
+        });
+        document.getElementById("btnContacts")?.addEventListener("click", openContactsModal);
+        document.getElementById("closeContactsModal")?.addEventListener("click", closeContactsModal);
+        document.getElementById("closeContactsModalBtn")?.addEventListener("click", closeContactsModal);
         document.getElementById("changePinForm")?.addEventListener("submit", (e) => {
           e.preventDefault();
           const nextPin = String(document.getElementById("newPinInput")?.value || "").trim();
@@ -2182,18 +2103,6 @@
           saveState();
           closeChangePinModal();
           showToast("PIN Amministratore aggiornato.", "success");
-        });
-
-        document.getElementById("btnResetDemo")?.addEventListener("click", () => {
-          state = buildSeedState();
-          saveState();
-          syncFilterButtons();
-          renderDayTabs();
-          renderMatches();
-          renderChat();
-          renderAdminAlerts();
-          renderAdminClosedCourtControls();
-          showToast("Programmazione settimanale ripristinata.", "info");
         });
 
         document.getElementById("btnTestMail")?.addEventListener("click", () => {
@@ -2214,12 +2123,6 @@
         document.getElementById("closeBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("cancelBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("bookForm")?.addEventListener("submit", handleBookSubmit);
-        document.getElementById("btnAddToPhoneCalendar")?.addEventListener("click", () => {
-          if (!lastBookedCalendarMatch) return;
-          downloadMatchCalendarFile(lastBookedCalendarMatch);
-          showToast("Promemoria pronto per il calendario del telefono.", "success");
-        });
-        document.getElementById("btnCloseAfterCalendar")?.addEventListener("click", closeBookModal);
 
         document.getElementById("btnOpenNewMatch")?.addEventListener("click", () => openMatchModal(null));
         document.getElementById("closeMatchModal")?.addEventListener("click", closeMatchModal);
@@ -2279,7 +2182,6 @@
           renderChat();
         });
 
-        window.addEventListener("resize", updateDeviceBadge);
         window.addEventListener("beforeunload", () => {
           if (hasPendingLocalChanges) {
             syncStateToCloud();
@@ -2288,9 +2190,9 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
+        setupPwaInstallSupport();
         initEmailJsClient();
         loadState();
-        updateDeviceBadge();
         updateEmailSyncBadge();
         syncFilterButtons();
         bindEvents();
@@ -2300,7 +2202,6 @@
         renderAdminAlerts();
         renderAdminClosedCourtControls();
         startRealtimeSync();
-        startAutoVersionWatcher();
       });
     })();
   </script>
