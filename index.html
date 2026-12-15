@@ -376,6 +376,9 @@
         </div>
       </div>
 
+      <div id="matchesGrid" class="events-carousel-track"></div>
+      <div id="carouselDots" class="hidden flex items-center justify-center gap-2 pt-1"></div>
+
       <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-3">
         <p id="emptyStateTitle" class="text-lg font-bold text-white">Nessun evento in programma per questo giorno</p>
         <p id="emptyStateSubtitle" class="text-sm text-slate-300">Seleziona un altro giorno della settimana o cambia categoria.</p>
@@ -2672,6 +2675,15 @@
 
         document.getElementById("btnForceRefreshApp")?.addEventListener("click", () => {
           forceHardReloadLatestVersion();
+        });
+
+        document.getElementById("btnToggleAdmin")?.addEventListener("click", () => {
+          if (isAdmin) {
+            const panel = document.getElementById("adminPanel");
+            panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            openPinModal();
+          }
         });
 
         document.getElementById("btnLockAdmin")?.addEventListener("click", () => {
