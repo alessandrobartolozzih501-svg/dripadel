@@ -1442,22 +1442,22 @@
 
         isSavingRemote = true;
         pendingCloudSave = false;
+        const snapshotToSend = {
+          adminPin: state.adminPin || DEFAULT_PIN,
+          matches: JSON.parse(JSON.stringify(state.matches || {})),
+          matchesEmpty: Object.keys(state.matches || {}).length === 0,
+          deviceBookings: JSON.parse(JSON.stringify(state.deviceBookings || {})),
+          chat: JSON.parse(JSON.stringify(Array.isArray(state.chat) ? state.chat : [])),
+          chatEmpty: Array.isArray(state.chat) && state.chat.length === 0,
+          adminAlerts: JSON.parse(JSON.stringify(Array.isArray(state.adminAlerts) ? state.adminAlerts : [])),
+          updatedAt: Math.max(Date.now(), Number(state.updatedAt || 0))
+        };
 
         try {
-          const payload = {
-            adminPin: state.adminPin || DEFAULT_PIN,
-            matches: state.matches || {},
-            matchesEmpty: Object.keys(state.matches || {}).length === 0,
-            deviceBookings: state.deviceBookings || {},
-            chat: state.chat || [],
-            adminAlerts: state.adminAlerts || [],
-            updatedAt: state.updatedAt || Date.now()
-          };
-
           const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(snapshotToSend)
           });
 
           if (!res.ok) {
@@ -1469,11 +1469,11 @@
 
           hasPendingLocalChanges = false;
           lastRemotePayloadJson = JSON.stringify({
-            adminPin: payload.adminPin,
-            matches: payload.matches,
-            deviceBookings: payload.deviceBookings,
-            chat: payload.chat,
-            adminAlerts: payload.adminAlerts
+            adminPin: snapshotToSend.adminPin,
+            matches: snapshotToSend.matches,
+            deviceBookings: snapshotToSend.deviceBookings,
+            chat: snapshotToSend.chat,
+            adminAlerts: snapshotToSend.adminAlerts
           });
           persistLocalOnly();
           lastCloudSyncStatus = `Salvato su Firebase (${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
@@ -1580,6 +1580,7 @@
           }
         }
 
+        const hasExplicitEmptyChat = Boolean(parsed.chatEmpty) || Object.prototype.hasOwnProperty.call(parsed, "chat");
         const resolvedChat = Array.isArray(parsed.chat)
           ? parsed.chat.filter(c => c && typeof c === "object").map((c, idx) => ({
               id: String(c.id || `c-rem-${idx}`),
@@ -1587,7 +1588,7 @@
               text: String(c.text || ""),
               time: String(c.time || "")
             }))
-          : seed.chat;
+          : (hasExplicitEmptyChat ? [] : seed.chat);
 
         const resolvedAlerts = Array.isArray(parsed.adminAlerts)
           ? parsed.adminAlerts.filter(a => a && typeof a === "object")
@@ -1739,7 +1740,7 @@
       }
 
       async function fetchCloudOnce() {
-        if (isSavingRemote || pendingCloudSave) return;
+        if (isSavingRemote || pendingCloudSave || hasPendingLocalChanges) return;
 
         try {
           const bust = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1756,6 +1757,7 @@
             updateEmailSyncBadge();
             return;
           }
+          if (isSavingRemote || pendingCloudSave || hasPendingLocalChanges) return;
           const data = await res.json();
           if (data && typeof data === "object") {
             applyRemoteSnapshot(data);
@@ -3395,6 +3397,7 @@
             isAdmin = true;
             closePinModal();
             updateAdminUi();
+            fetchCloudOnce();
             showToast("Accesso Amministratore sbloccato.", "success");
           } else {
             if (err) {
