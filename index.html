@@ -346,30 +346,26 @@
 
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <div id="typeFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
-            <button type="button" data-filter="all" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400 text-slate-950 transition cursor-pointer">Tutti</button>
-            <button type="button" data-filter="partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎾 Partite</button>
-            <button type="button" data-filter="quadrangolare" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🏆 Quadrangolari</button>
-            <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎓 Lezioni</button>
-            <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🤝 Lezione Partita</button>
+            <button type="button" data-filter="partita" aria-pressed="false" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎾 Partite</button>
+            <button type="button" data-filter="quadrangolare" aria-pressed="false" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🏆 Quadrangolari</button>
+            <button type="button" data-filter="lezione" aria-pressed="false" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎓 Lezioni</button>
+            <button type="button" data-filter="lezione_partita" aria-pressed="false" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🤝 Lezione Partita</button>
           </div>
           <button id="btnOnlyOpenSpots" type="button" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-lime-200 border border-lime-400/35 transition flex items-center gap-1.5 cursor-pointer">
             <span>🟢</span>
             <span>Solo Posti Liberi</span>
           </button>
-          <button id="btnMyBookingsQuick" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition flex items-center gap-1.5 cursor-pointer">
+          <button id="btnMyBookingsQuick" type="button" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition flex items-center gap-1.5 cursor-pointer">
             <span>🙋</span>
             <span>Le Mie Prenotazioni</span>
             <span id="myBookingsBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 text-[10px] font-black">0</span>
           </button>
           <div id="timeSlotFilterBar" class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-700/80 gap-1">
-            <button type="button" data-time-slot="all" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-400 text-slate-950 transition flex items-center gap-1 cursor-pointer">
-              <span>Tutte</span>
-            </button>
-            <button type="button" data-time-slot="morning" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
+            <button type="button" data-time-slot="morning" aria-pressed="false" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
               <span>☀️</span>
               <span>Mattina</span>
             </button>
-            <button type="button" data-time-slot="afternoon" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
+            <button type="button" data-time-slot="afternoon" aria-pressed="false" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
               <span>🌅</span>
               <span>Pomeriggio</span>
             </button>
@@ -379,7 +375,7 @@
 
       <div id="myBookingsPanel" class="hidden rounded-2xl p-3.5 bg-emerald-950/35 border border-emerald-400/40 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <p class="text-xs font-extrabold text-emerald-300">📌 Le Mie Prenotazioni in Settimana</p>
+          <p class="text-xs font-extrabold text-emerald-300">📌 Le Mie Prenotazioni in Settimana (Solo questo dispositivo)</p>
           <button id="btnCloseMyBookingsPanel" type="button" class="text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer">Chiudi</button>
         </div>
         <div id="myBookingsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
@@ -461,7 +457,7 @@
       <div class="flex flex-col sm:items-end gap-2">
         <div class="sm:text-right">
           <p class="font-semibold text-lime-300">Info &amp; Segreteria: 342 188 1563</p>
-          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio • <span id="appVersionBadge" class="text-slate-300 font-bold">v2.7</span></p>
+          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio • <span id="appVersionBadge" class="text-slate-300 font-bold">v2.8</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnForceRefreshApp" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 transition flex items-center gap-1.5 cursor-pointer">
@@ -504,8 +500,8 @@
               type="text"
               required
               autocomplete="given-name"
-              placeholder="Es. Marco"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"
+              placeholder="Es. MARCO"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm uppercase text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"
             />
           </div>
           <div>
@@ -515,8 +511,8 @@
               type="text"
               required
               autocomplete="family-name"
-              placeholder="Es. Rossi"
-              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"
+              placeholder="Es. ROSSI"
+              class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm uppercase text-white placeholder-slate-500 focus:outline-none focus:border-lime-400"
             />
           </div>
         </div>
@@ -769,7 +765,7 @@
       const EMAILJS_PUBLIC_KEY = "hxPPpW_5jsIwwpSPh";
       const EMAILJS_SERVICE_ID = "service_x8zdvhr";
       const EMAILJS_TEMPLATE_ID = "template_kax9jky";
-      const APP_BUILD_VERSION = "2.7";
+      const APP_BUILD_VERSION = "2.8";
 
       const STORAGE_KEY = "dripadel_state_v4";
       const DEVICE_ID_KEY = "dripadel_device_id_v1";
@@ -809,8 +805,8 @@
       let currentDeviceId = "";
       let rememberedPlayer = { firstName: "", lastName: "" };
       let onlyOpenSpotsFilter = false;
-      let selectedTimeSlot = "all"; // "all" | "morning" | "afternoon"
-      const sessionBookedNames = new Set();
+      let selectedTimeSlot = null; // null | "morning" | "afternoon"
+      const deviceOwnedSlotsByMatch = {}; // { [matchId]: Set<slotIndex> }
       let lastEmailSyncStatus = `Pronto per invio a ${NOTIFICATION_EMAIL}`;
       let lastCloudSyncStatus = "Connessione al database in corso...";
       let rtdbEventSource = null;
@@ -826,7 +822,7 @@
       const notifiedClosedMatchIds = new Set();
 
       function matchesTimeSlot(matchTimeStr, slot) {
-        if (!slot || slot === "all") return true;
+        if (!slot) return true;
         const mins = timeToMinutes(matchTimeStr);
         if (slot === "morning") return mins < 14 * 60;
         if (slot === "afternoon") return mins >= 14 * 60;
@@ -842,8 +838,8 @@
           }
           const parsed = JSON.parse(raw);
           rememberedPlayer = {
-            firstName: String(parsed?.firstName || "").trim(),
-            lastName: String(parsed?.lastName || "").trim()
+            firstName: String(parsed?.firstName || "").trim().toUpperCase(),
+            lastName: String(parsed?.lastName || "").trim().toUpperCase()
           };
         } catch (_) {
           rememberedPlayer = { firstName: "", lastName: "" };
@@ -851,8 +847,8 @@
       }
 
       function saveRememberedPlayer(firstName, lastName) {
-        const fn = String(firstName || "").trim().replace(/\s+/g, " ");
-        const ln = String(lastName || "").trim().replace(/\s+/g, " ");
+        const fn = String(firstName || "").trim().replace(/\s+/g, " ").toUpperCase();
+        const ln = String(lastName || "").trim().replace(/\s+/g, " ").toUpperCase();
         rememberedPlayer = { firstName: fn, lastName: ln };
         try {
           if (fn && ln) {
@@ -866,7 +862,7 @@
       function syncRememberedPlayerUi() {
         const bar = document.getElementById("rememberedPlayerBar");
         const label = document.getElementById("rememberedPlayerLabel");
-        const full = `${rememberedPlayer.firstName} ${rememberedPlayer.lastName}`.trim();
+        const full = `${rememberedPlayer.firstName} ${rememberedPlayer.lastName}`.trim().toUpperCase();
         if (!bar || !label) return;
         if (full) {
           label.textContent = full;
@@ -879,10 +875,6 @@
 
       function getMyWeeklyBookings() {
         const days = getNext7Days();
-        const myNormNames = new Set(Array.from(sessionBookedNames));
-        const remFull = `${rememberedPlayer.firstName} ${rememberedPlayer.lastName}`.trim();
-        if (remFull) myNormNames.add(normalizeName(remFull));
-
         const results = [];
         const allMatches = getAllMatchesArray()
           .filter(m => days.includes(normalizeIsoDate(m.date)))
@@ -892,13 +884,13 @@
           const maxSlots = getMaxSlots(m.type);
           const players = Array.isArray(m.players) ? m.players : [];
           const devSlot = getDeviceBookedSlotForMatch(m.id);
+          const ownedSet = deviceOwnedSlotsByMatch[m.id];
 
           for (let i = 0; i < maxSlots; i++) {
             const occ = String(players[i] || "").trim();
             if (!occ) continue;
-            const isMatchByDevice = devSlot === i;
-            const isMatchByName = myNormNames.has(normalizeName(occ));
-            if (isMatchByDevice || isMatchByName) {
+            const isMatchByDevice = devSlot === i || (ownedSet && ownedSet.has(i));
+            if (isMatchByDevice) {
               const filled = players.slice(0, maxSlots).filter(p => String(p || "").trim() !== "").length;
               const isFull = filled >= maxSlots;
               const isConfirmed = isFull && Boolean(m.courtConfirmed);
@@ -919,7 +911,6 @@
       function renderMyBookingsSection() {
         const badge = document.getElementById("myBookingsBadge");
         const listEl = document.getElementById("myBookingsList");
-        const panel = document.getElementById("myBookingsPanel");
         const items = getMyWeeklyBookings();
 
         if (badge) {
@@ -929,9 +920,6 @@
 
         if (!items.length) {
           listEl.innerHTML = `<p class="text-xs text-slate-300 col-span-full">Nessuna prenotazione attiva trovata su questo dispositivo nella settimana.</p>`;
-          if (panel && !panel.classList.contains("hidden")) {
-            panel.classList.add("hidden");
-          }
           return;
         }
 
@@ -964,7 +952,7 @@
             state.selectedDate = targetDay;
             state.selectedFilter = "all";
             onlyOpenSpotsFilter = false;
-            selectedTimeSlot = "all";
+            selectedTimeSlot = null;
             syncFilterButtons();
             renderDayTabs();
             renderMatches();
@@ -1301,7 +1289,7 @@
             court: "Campo 1",
             level: "Intermedio",
             courtConfirmed: false,
-            players: ["Luca Bianchi", "Giulia Conti", "", ""]
+            players: ["LUCA BIANCHI", "GIULIA CONTI", "", ""]
           },
           {
             id: "m-seed-2",
@@ -1311,7 +1299,7 @@
             court: "Campo 2",
             level: "Con Maestro • Livello Medio",
             courtConfirmed: false,
-            players: ["Maestro Alessandro", "Elena Moretti", "", ""]
+            players: ["Maestro Alessandro", "ELENA MORETTI", "", ""]
           },
           {
             id: "m-seed-3",
@@ -1331,7 +1319,7 @@
             court: "Campo Centrale",
             level: "Aperto a tutti • 8 posti",
             courtConfirmed: false,
-            players: ["Davide Ricci", "", "", "", "", "", "", ""]
+            players: ["DAVIDE RICCI", "", "", "", "", "", "", ""]
           },
           {
             id: "m-seed-5",
@@ -2016,10 +2004,12 @@
 
       function syncFilterButtons() {
         document.querySelectorAll(".filter-btn").forEach(b => {
-          const active = b.getAttribute("data-filter") === state.selectedFilter;
+          const filterVal = b.getAttribute("data-filter");
+          const active = filterVal === state.selectedFilter;
+          b.setAttribute("aria-pressed", active ? "true" : "false");
           b.className = `filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs transition cursor-pointer ${
             active
-              ? "font-extrabold bg-lime-400 text-slate-950"
+              ? "font-extrabold bg-lime-400 text-slate-950 shadow"
               : "font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           }`;
         });
@@ -2033,8 +2023,9 @@
           }`;
         }
         document.querySelectorAll(".time-slot-btn").forEach(btn => {
-          const slotVal = btn.getAttribute("data-time-slot") || "all";
+          const slotVal = btn.getAttribute("data-time-slot");
           const active = slotVal === selectedTimeSlot;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
           btn.className = `time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs transition flex items-center gap-1 cursor-pointer ${
             active
               ? "font-extrabold bg-sky-400 text-slate-950 shadow"
@@ -2213,7 +2204,7 @@
           grid.innerHTML = "";
           grid.classList.add("hidden");
           emptyState.classList.remove("hidden");
-          if (dayMatches.length > 0 && (state.selectedFilter !== "all" || onlyOpenSpotsFilter || selectedTimeSlot !== "all")) {
+          if (dayMatches.length > 0 && (state.selectedFilter !== "all" || onlyOpenSpotsFilter || Boolean(selectedTimeSlot))) {
             if (emptyTitle) {
               const slotLabel = selectedTimeSlot === "morning" ? "Mattina" : selectedTimeSlot === "afternoon" ? "Pomeriggio" : "";
               emptyTitle.textContent = onlyOpenSpotsFilter
@@ -2287,7 +2278,8 @@
 
             if (trimmed) {
               const deviceSlot = getDeviceBookedSlotForMatch(match.id);
-              const isOwnSlot = deviceSlot === idx || sessionBookedNames.has(normalizeName(trimmed));
+              const ownedSet = deviceOwnedSlotsByMatch[match.id];
+              const isOwnSlot = deviceSlot === idx || (ownedSet && ownedSet.has(idx));
               const canCancel = isAdmin || (!lockedBy8h && !isMaestroSlot && isOwnSlot);
               return `
                 <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80">
@@ -2495,8 +2487,8 @@
           errEl.textContent = "";
           errEl.classList.add("hidden");
         }
-        if (fnEl) fnEl.value = rememberedPlayer.firstName || "";
-        if (lnEl) lnEl.value = rememberedPlayer.lastName || "";
+        if (fnEl) fnEl.value = (rememberedPlayer.firstName || "").toUpperCase();
+        if (lnEl) lnEl.value = (rememberedPlayer.lastName || "").toUpperCase();
         syncRememberedPlayerUi();
 
         const modal = document.getElementById("bookModal");
@@ -2521,8 +2513,12 @@
         e.preventDefault();
         if (!pendingBookTarget) return;
 
-        const firstName = String(document.getElementById("playerFirstName")?.value || "").trim().replace(/\s+/g, " ");
-        const lastName = String(document.getElementById("playerLastName")?.value || "").trim().replace(/\s+/g, " ");
+        const fnInput = document.getElementById("playerFirstName");
+        const lnInput = document.getElementById("playerLastName");
+        const firstName = String(fnInput?.value || "").trim().replace(/\s+/g, " ").toUpperCase();
+        const lastName = String(lnInput?.value || "").trim().replace(/\s+/g, " ").toUpperCase();
+        if (fnInput) fnInput.value = firstName;
+        if (lnInput) lnInput.value = lastName;
         const errEl = document.getElementById("bookModalError");
 
         if (!firstName || !lastName) {
@@ -2533,12 +2529,9 @@
           return;
         }
 
-        const fullName = `${firstName} ${lastName}`;
+        const fullName = `${firstName} ${lastName}`.toUpperCase();
         const match = state.matches[pendingBookTarget.matchId];
-        if (!match) {
-          closeBookModal();
-          return;
-        }
+        if (!match) return;
 
         const maxSlots = getMaxSlots(match.type);
         const slotIndex = pendingBookTarget.slotIndex;
@@ -2578,11 +2571,14 @@
         }
 
         match.players[slotIndex] = fullName;
+        if (!deviceOwnedSlotsByMatch[match.id]) {
+          deviceOwnedSlotsByMatch[match.id] = new Set();
+        }
+        deviceOwnedSlotsByMatch[match.id].add(slotIndex);
         if (!isAdmin) {
           recordDeviceBooking(match.id, slotIndex, devId);
         }
         saveRememberedPlayer(firstName, lastName);
-        sessionBookedNames.add(normalizeName(fullName));
         const filledCount = match.players.filter(p => String(p || "").trim() !== "").length;
         const nowClosed = filledCount >= maxSlots;
         if (!nowClosed) {
@@ -2612,7 +2608,8 @@
         if (!occupant) return;
 
         const deviceSlot = getDeviceBookedSlotForMatch(match.id);
-        const isOwnSlot = deviceSlot === slotIndex || sessionBookedNames.has(normalizeName(occupant));
+        const ownedSet = deviceOwnedSlotsByMatch[match.id];
+        const isOwnSlot = deviceSlot === slotIndex || (ownedSet && ownedSet.has(slotIndex));
 
         if (!isAdmin && !isOwnSlot) {
           showToast("Non puoi disdire la prenotazione di un altro giocatore.", "error");
@@ -2626,7 +2623,12 @@
 
         match.players[slotIndex] = "";
         removeDeviceBookingForSlot(match.id, slotIndex);
-        sessionBookedNames.delete(normalizeName(occupant));
+        if (deviceOwnedSlotsByMatch[match.id]) {
+          deviceOwnedSlotsByMatch[match.id].delete(slotIndex);
+          if (deviceOwnedSlotsByMatch[match.id].size === 0) {
+            delete deviceOwnedSlotsByMatch[match.id];
+          }
+        }
         match.courtConfirmed = false;
         saveState();
         renderDayTabs();
@@ -2934,7 +2936,8 @@
 
         document.querySelectorAll(".filter-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.selectedFilter = btn.getAttribute("data-filter") || "all";
+            const clickedFilter = btn.getAttribute("data-filter") || "all";
+            state.selectedFilter = state.selectedFilter === clickedFilter ? "all" : clickedFilter;
             syncFilterButtons();
             renderMatches();
           });
@@ -2948,7 +2951,8 @@
 
         document.querySelectorAll(".time-slot-btn").forEach(btn => {
           btn.addEventListener("click", () => {
-            selectedTimeSlot = btn.getAttribute("data-time-slot") || "all";
+            const clickedSlot = btn.getAttribute("data-time-slot");
+            selectedTimeSlot = selectedTimeSlot === clickedSlot ? null : clickedSlot;
             syncFilterButtons();
             renderMatches();
           });
@@ -2956,13 +2960,17 @@
 
         document.getElementById("btnMyBookingsQuick")?.addEventListener("click", () => {
           const panel = document.getElementById("myBookingsPanel");
+          const btn = document.getElementById("btnMyBookingsQuick");
           if (!panel) return;
           renderMyBookingsSection();
           panel.classList.toggle("hidden");
+          const isOpen = !panel.classList.contains("hidden");
+          if (btn) btn.setAttribute("aria-pressed", isOpen ? "true" : "false");
         });
 
         document.getElementById("btnCloseMyBookingsPanel")?.addEventListener("click", () => {
           document.getElementById("myBookingsPanel")?.classList.add("hidden");
+          document.getElementById("btnMyBookingsQuick")?.setAttribute("aria-pressed", "false");
         });
 
         document.getElementById("btnClearRememberedPlayer")?.addEventListener("click", () => {
@@ -2979,7 +2987,7 @@
         document.getElementById("btnResetFilterEmpty")?.addEventListener("click", () => {
           state.selectedFilter = "all";
           onlyOpenSpotsFilter = false;
-          selectedTimeSlot = "all";
+          selectedTimeSlot = null;
           syncFilterButtons();
           renderMatches();
         });
@@ -3055,6 +3063,18 @@
 
         document.getElementById("closeBookModal")?.addEventListener("click", closeBookModal);
         document.getElementById("cancelBookModal")?.addEventListener("click", closeBookModal);
+        ["playerFirstName", "playerLastName"].forEach(inputId => {
+          document.getElementById(inputId)?.addEventListener("input", (ev) => {
+            const el = ev.currentTarget;
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            const upper = el.value.toUpperCase();
+            if (el.value !== upper) {
+              el.value = upper;
+              try { el.setSelectionRange(start, end); } catch (_) {}
+            }
+          });
+        });
         document.getElementById("bookForm")?.addEventListener("submit", handleBookSubmit);
 
         document.getElementById("btnOpenNewMatch")?.addEventListener("click", () => openMatchModal(null));
