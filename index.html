@@ -121,24 +121,18 @@
 
     .events-carousel-track {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: stretch;
       gap: 1rem;
       width: 100%;
       max-width: 100%;
-    }
-
-    @media (min-width: 768px) {
-      .events-carousel-track {
-        flex-direction: row;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        padding-bottom: 0.5rem;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
-      }
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding-bottom: 0.5rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
     }
 
     .events-carousel-track.hidden {
@@ -160,8 +154,11 @@
     }
 
     .event-slide-item {
+      flex: 0 0 100%;
       width: 100%;
       max-width: 100%;
+      min-width: 100%;
+      scroll-snap-align: start;
       display: flex;
     }
 
@@ -171,7 +168,6 @@
         width: calc(50% - 0.5rem);
         max-width: calc(50% - 0.5rem);
         min-width: calc(50% - 0.5rem);
-        scroll-snap-align: start;
       }
     }
 
@@ -356,11 +352,28 @@
             <button type="button" data-filter="lezione" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🎓 Lezioni</button>
             <button type="button" data-filter="lezione_partita" class="filter-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">🤝 Lezione Partita</button>
           </div>
+          <button id="btnOnlyOpenSpots" type="button" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-lime-200 border border-lime-400/35 transition flex items-center gap-1.5 cursor-pointer">
+            <span>🟢</span>
+            <span>Solo Posti Liberi</span>
+          </button>
           <button id="btnMyBookingsQuick" type="button" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition flex items-center gap-1.5 cursor-pointer">
             <span>🙋</span>
             <span>Le Mie Prenotazioni</span>
             <span id="myBookingsBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 text-[10px] font-black">0</span>
           </button>
+          <div id="timeSlotFilterBar" class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-700/80 gap-1">
+            <button type="button" data-time-slot="all" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-400 text-slate-950 transition flex items-center gap-1 cursor-pointer">
+              <span>Tutte</span>
+            </button>
+            <button type="button" data-time-slot="morning" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
+              <span>☀️</span>
+              <span>Mattina</span>
+            </button>
+            <button type="button" data-time-slot="afternoon" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
+              <span>🌅</span>
+              <span>Pomeriggio</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -376,16 +389,16 @@
     </section>
 
     <main id="eventsMainSection" class="space-y-3 scroll-mt-3">
-      <div id="carouselToolbar" class="hidden glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs font-bold text-slate-200">
+      <div id="carouselToolbar" class="hidden glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-200 min-w-0">
           <span id="carouselCategoryBadge" class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 border border-lime-400/30 font-extrabold"></span>
-          <span id="carouselCounterText" class="text-slate-300"></span>
+          <span id="carouselCounterText" class="text-[11px] sm:text-xs text-slate-300"></span>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="btnSlidePrev" type="button" aria-label="Evento precedente" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="btnSlidePrev" type="button" aria-label="Evento precedente" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
             ◀
           </button>
-          <button id="btnSlideNext" type="button" aria-label="Evento successivo" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
+          <button id="btnSlideNext" type="button" aria-label="Evento successivo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
             ▶
           </button>
         </div>
@@ -448,7 +461,7 @@
       <div class="flex flex-col sm:items-end gap-2">
         <div class="sm:text-right">
           <p class="font-semibold text-lime-300">Info &amp; Segreteria: 342 188 1563</p>
-          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio • <span id="appVersionBadge" class="text-slate-300 font-bold">v2.5</span></p>
+          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio • <span id="appVersionBadge" class="text-slate-300 font-bold">v2.7</span></p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnForceRefreshApp" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 transition flex items-center gap-1.5 cursor-pointer">
@@ -654,7 +667,6 @@
     </div>
   </div>
 
-  <!-- Modale Contatti Prenotazioni & Maestri -->
   <div id="contactsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-slate-600/60 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -706,7 +718,6 @@
     </div>
   </div>
 
-  <!-- Modale Installa App (Android, iOS & PC) -->
   <div id="installAppModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-yellow-400/50 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -758,7 +769,7 @@
       const EMAILJS_PUBLIC_KEY = "hxPPpW_5jsIwwpSPh";
       const EMAILJS_SERVICE_ID = "service_x8zdvhr";
       const EMAILJS_TEMPLATE_ID = "template_kax9jky";
-      const APP_BUILD_VERSION = "2.5";
+      const APP_BUILD_VERSION = "2.7";
 
       const STORAGE_KEY = "dripadel_state_v4";
       const DEVICE_ID_KEY = "dripadel_device_id_v1";
@@ -797,6 +808,8 @@
       let editingMatchId = null;
       let currentDeviceId = "";
       let rememberedPlayer = { firstName: "", lastName: "" };
+      let onlyOpenSpotsFilter = false;
+      let selectedTimeSlot = "all"; // "all" | "morning" | "afternoon"
       const sessionBookedNames = new Set();
       let lastEmailSyncStatus = `Pronto per invio a ${NOTIFICATION_EMAIL}`;
       let lastCloudSyncStatus = "Connessione al database in corso...";
@@ -811,6 +824,14 @@
       let calendarReminderTimer = null;
       let deviceAdminNotifEnabled = false;
       const notifiedClosedMatchIds = new Set();
+
+      function matchesTimeSlot(matchTimeStr, slot) {
+        if (!slot || slot === "all") return true;
+        const mins = timeToMinutes(matchTimeStr);
+        if (slot === "morning") return mins < 14 * 60;
+        if (slot === "afternoon") return mins >= 14 * 60;
+        return true;
+      }
 
       function loadRememberedPlayer() {
         try {
@@ -942,6 +963,8 @@
             if (!targetDay) return;
             state.selectedDate = targetDay;
             state.selectedFilter = "all";
+            onlyOpenSpotsFilter = false;
+            selectedTimeSlot = "all";
             syncFilterButtons();
             renderDayTabs();
             renderMatches();
@@ -2000,6 +2023,24 @@
               : "font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           }`;
         });
+        const openSpotsBtn = document.getElementById("btnOnlyOpenSpots");
+        if (openSpotsBtn) {
+          openSpotsBtn.setAttribute("aria-pressed", onlyOpenSpotsFilter ? "true" : "false");
+          openSpotsBtn.className = `min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 cursor-pointer ${
+            onlyOpenSpotsFilter
+              ? "bg-emerald-400 text-slate-950 border border-emerald-300 shadow"
+              : "bg-slate-800 hover:bg-slate-700 text-lime-200 border border-lime-400/35"
+          }`;
+        }
+        document.querySelectorAll(".time-slot-btn").forEach(btn => {
+          const slotVal = btn.getAttribute("data-time-slot") || "all";
+          const active = slotVal === selectedTimeSlot;
+          btn.className = `time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs transition flex items-center gap-1 cursor-pointer ${
+            active
+              ? "font-extrabold bg-sky-400 text-slate-950 shadow"
+              : "font-bold text-slate-300 hover:text-white"
+          }`;
+        });
       }
 
       function renderDayTabs() {
@@ -2073,9 +2114,8 @@
 
         const slides = Array.from(grid.querySelectorAll(".event-slide-item"));
         const total = slides.length;
-        const isDesktopCarousel = window.innerWidth >= 768;
 
-        if (total === 0 || !isDesktopCarousel) {
+        if (total === 0) {
           toolbar.classList.add("hidden");
           dotsContainer.classList.add("hidden");
           dotsContainer.innerHTML = "";
@@ -2083,7 +2123,11 @@
         }
 
         const catLabel = state.selectedFilter === "all" ? "Tutti gli eventi" : formatTypeLabel(state.selectedFilter);
-        if (badge) badge.textContent = catLabel;
+        const extraTags = [];
+        if (onlyOpenSpotsFilter) extraTags.push("Posti liberi");
+        if (selectedTimeSlot === "morning") extraTags.push("Mattina");
+        if (selectedTimeSlot === "afternoon") extraTags.push("Pomeriggio");
+        if (badge) badge.textContent = extraTags.length ? `${catLabel} • ${extraTags.join(" • ")}` : catLabel;
 
         const firstSlide = slides[0];
         const slideWidth = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : grid.clientWidth;
@@ -2094,7 +2138,7 @@
         if (counter) {
           counter.textContent = total === 1
             ? "1 evento disponibile"
-            : `Evento ${activeIndex + 1} di ${total} (sfoglia lateralmente)`;
+            : `Scheda ${activeIndex + 1} di ${total} (sfoglia con ◀ ▶ o dito)`;
         }
 
         if (total > 1) {
@@ -2107,7 +2151,7 @@
             <button
               type="button"
               data-slide-to="${idx}"
-              aria-label="Vai all'evento ${idx + 1}"
+              aria-label="Vai alla scheda ${idx + 1}"
               class="h-2.5 rounded-full transition-all cursor-pointer ${
                 idx === activeIndex
                   ? "w-7 bg-lime-400"
@@ -2154,15 +2198,31 @@
           .filter(m => normalizeIsoDate(m.date) === targetDate)
           .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
 
-        const list = dayMatches.filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter);
+        const list = dayMatches.filter(m => {
+          const matchesType = state.selectedFilter === "all" || m.type === state.selectedFilter;
+          if (!matchesType) return false;
+          if (!matchesTimeSlot(m.time, selectedTimeSlot)) return false;
+          if (!onlyOpenSpotsFilter) return true;
+          const maxS = getMaxSlots(m.type);
+          const pl = Array.isArray(m.players) ? m.players : [];
+          const filledCount = pl.slice(0, maxS).filter(p => String(p || "").trim() !== "").length;
+          return filledCount < maxS;
+        });
 
         if (!list.length) {
           grid.innerHTML = "";
           grid.classList.add("hidden");
           emptyState.classList.remove("hidden");
-          if (dayMatches.length > 0 && state.selectedFilter !== "all") {
-            if (emptyTitle) emptyTitle.textContent = `Ci sono ${dayMatches.length} eventi in questo giorno, ma non nella categoria "${formatTypeLabel(state.selectedFilter)}"`;
-            if (emptySubtitle) emptySubtitle.textContent = "Tocca il pulsante qui sotto per visualizzare tutte le partite ed eventi del giorno.";
+          if (dayMatches.length > 0 && (state.selectedFilter !== "all" || onlyOpenSpotsFilter || selectedTimeSlot !== "all")) {
+            if (emptyTitle) {
+              const slotLabel = selectedTimeSlot === "morning" ? "Mattina" : selectedTimeSlot === "afternoon" ? "Pomeriggio" : "";
+              emptyTitle.textContent = onlyOpenSpotsFilter
+                ? `Nessun evento con posti liberi${slotLabel ? ` (${slotLabel})` : ""} nel giorno selezionato`
+                : slotLabel
+                  ? `Nessun evento nella fascia ${slotLabel} per questo giorno`
+                  : `Ci sono ${dayMatches.length} eventi in questo giorno, ma non nella categoria "${formatTypeLabel(state.selectedFilter)}"`;
+            }
+            if (emptySubtitle) emptySubtitle.textContent = "Tocca il pulsante qui sotto per mostrare tutti gli eventi del giorno.";
             if (resetFilterBtn) resetFilterBtn.classList.remove("hidden");
           } else {
             const daysWithEvents = getNext7Days()
@@ -2196,9 +2256,16 @@
           const rawPlayers = Array.isArray(match.players) ? match.players : [];
           const players = Array.from({ length: maxSlots }, (_, i) => String(rawPlayers[i] || ""));
           const filled = players.filter(p => p.trim() !== "").length;
+          const freeSpots = Math.max(0, maxSlots - filled);
           const isFull = filled >= maxSlots;
           const isCourtConfirmed = isFull && Boolean(match.courtConfirmed);
           const lockedBy8h = !isAdmin && canCancelWithin8Hours(match);
+
+          const freeSpotsBadge = isFull
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-800 text-slate-300 border border-slate-700">Completo</span>`
+            : freeSpots === 1
+              ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-lime-400/20 text-lime-200 border border-lime-400/45">Manca 1 posto</span>`
+              : `<span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-400/15 text-emerald-200 border border-emerald-400/40">${freeSpots} posti liberi</span>`;
 
           const badgeColor = type === "quadrangolare"
             ? "bg-amber-400/15 text-amber-300 border-amber-400/40"
@@ -2291,11 +2358,14 @@
                     <p class="text-xs font-semibold text-slate-300 mt-1.5">${escapeHtml(match.level || formatTypeLabel(type))}</p>
                   </div>
 
-                  <div class="text-right flex-shrink-0">
-                    <span class="text-xs font-black ${isFull ? "text-emerald-300" : "text-lime-300"}">${filled}/${maxSlots}</span>
-                    <p class="text-[10px] uppercase tracking-wider font-bold ${isFull ? "text-emerald-300" : "text-slate-400"}">
-                      ${isFull ? "Chiuso" : "Aperto"}
-                    </p>
+                  <div class="text-right flex-shrink-0 space-y-1">
+                    <div>
+                      <span class="text-xs font-black ${isFull ? "text-emerald-300" : "text-lime-300"}">${filled}/${maxSlots}</span>
+                      <p class="text-[10px] uppercase tracking-wider font-bold ${isFull ? "text-emerald-300" : "text-slate-400"}">
+                        ${isFull ? "Chiuso" : "Aperto"}
+                      </p>
+                    </div>
+                    <div>${freeSpotsBadge}</div>
                   </div>
                 </div>
 
@@ -2870,6 +2940,20 @@
           });
         });
 
+        document.getElementById("btnOnlyOpenSpots")?.addEventListener("click", () => {
+          onlyOpenSpotsFilter = !onlyOpenSpotsFilter;
+          syncFilterButtons();
+          renderMatches();
+        });
+
+        document.querySelectorAll(".time-slot-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedTimeSlot = btn.getAttribute("data-time-slot") || "all";
+            syncFilterButtons();
+            renderMatches();
+          });
+        });
+
         document.getElementById("btnMyBookingsQuick")?.addEventListener("click", () => {
           const panel = document.getElementById("myBookingsPanel");
           if (!panel) return;
@@ -2894,6 +2978,8 @@
 
         document.getElementById("btnResetFilterEmpty")?.addEventListener("click", () => {
           state.selectedFilter = "all";
+          onlyOpenSpotsFilter = false;
+          selectedTimeSlot = "all";
           syncFilterButtons();
           renderMatches();
         });
