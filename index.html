@@ -121,16 +121,23 @@
 
     .events-carousel-track {
       display: flex;
+      flex-direction: row;
+      align-items: stretch;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       gap: 1rem;
-      padding-bottom: 0.35rem;
+      padding-bottom: 0.5rem;
       width: 100%;
-      min-height: 1px;
+      max-width: 100%;
+      min-height: 220px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
+    }
+
+    .events-carousel-track.hidden {
+      display: none !important;
     }
 
     .events-carousel-track::-webkit-scrollbar {
@@ -150,14 +157,17 @@
     .event-slide-item {
       flex: 0 0 100%;
       width: 100%;
+      max-width: 100%;
       min-width: 100%;
       scroll-snap-align: start;
+      display: flex;
     }
 
     @media (min-width: 768px) {
       .event-slide-item {
         flex: 0 0 calc(50% - 0.5rem);
         width: calc(50% - 0.5rem);
+        max-width: calc(50% - 0.5rem);
         min-width: calc(50% - 0.5rem);
       }
     }
@@ -166,6 +176,7 @@
       .event-slide-item {
         flex: 0 0 calc(33.333333% - 0.67rem);
         width: calc(33.333333% - 0.67rem);
+        max-width: calc(33.333333% - 0.67rem);
         min-width: calc(33.333333% - 0.67rem);
       }
     }
@@ -1152,7 +1163,7 @@
             }
           ],
           adminAlerts: [],
-          updatedAt: Date.now()
+          updatedAt: 0
         };
       }
 
@@ -1229,7 +1240,7 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
-            state = { ...seed, selectedDate: days[0], selectedFilter: "all" };
+            state = { ...seed, selectedDate: days[0], selectedFilter: "all", updatedAt: 0 };
             hasPendingLocalChanges = false;
             return;
           }
@@ -1245,10 +1256,10 @@
               selectedFilter: parsed.selectedFilter || "all"
             };
           } else {
-            state = { ...seed, selectedDate: days[0], selectedFilter: "all" };
+            state = { ...seed, selectedDate: days[0], selectedFilter: "all", updatedAt: 0 };
           }
         } catch (_) {
-          state = { ...seed, selectedDate: days[0], selectedFilter: "all" };
+          state = { ...seed, selectedDate: days[0], selectedFilter: "all", updatedAt: 0 };
         }
       }
 
@@ -1345,10 +1356,6 @@
         const normalized = normalizeRemoteState(rawData, days);
         if (!normalized) return;
 
-        if (state.updatedAt && normalized.updatedAt && normalized.updatedAt < state.updatedAt) {
-          return;
-        }
-
         const comparable = JSON.stringify({
           adminPin: normalized.adminPin,
           matches: normalized.matches,
@@ -1375,6 +1382,18 @@
         }
         if (!days.includes(state.selectedDate)) {
           state.selectedDate = days[0];
+        }
+
+        const currentDayHasEvents = Object.values(state.matches || {}).some(
+          m => String(m.date || "").trim() === String(state.selectedDate || "").trim()
+        );
+        if (!currentDayHasEvents) {
+          const firstDayWithEvents = days.find(d =>
+            Object.values(state.matches || {}).some(m => String(m.date || "").trim() === d)
+          );
+          if (firstDayWithEvents) {
+            state.selectedDate = firstDayWithEvents;
+          }
         }
 
         persistLocalOnly();
