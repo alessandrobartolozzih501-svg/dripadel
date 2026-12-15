@@ -121,19 +121,24 @@
 
     .events-carousel-track {
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       align-items: stretch;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
       gap: 1rem;
-      padding-bottom: 0.5rem;
       width: 100%;
       max-width: 100%;
-      min-height: 220px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
+    }
+
+    @media (min-width: 768px) {
+      .events-carousel-track {
+        flex-direction: row;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        padding-bottom: 0.5rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
+      }
     }
 
     .events-carousel-track.hidden {
@@ -155,11 +160,8 @@
     }
 
     .event-slide-item {
-      flex: 0 0 100%;
       width: 100%;
       max-width: 100%;
-      min-width: 100%;
-      scroll-snap-align: start;
       display: flex;
     }
 
@@ -169,6 +171,7 @@
         width: calc(50% - 0.5rem);
         max-width: calc(50% - 0.5rem);
         min-width: calc(50% - 0.5rem);
+        scroll-snap-align: start;
       }
     }
 
@@ -373,12 +376,12 @@
         </div>
       </div>
 
-      <div id="matchesGrid" class="events-carousel-track" role="region" aria-label="Sfoglia eventi aperti"></div>
-      <div id="carouselDots" class="hidden flex items-center justify-center gap-2 pt-1"></div>
-
-      <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-2">
-        <p class="text-lg font-bold text-white">Nessun evento in programma per questo giorno</p>
-        <p class="text-sm text-slate-300">Seleziona un altro giorno della settimana o cambia categoria.</p>
+      <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-3">
+        <p id="emptyStateTitle" class="text-lg font-bold text-white">Nessun evento in programma per questo giorno</p>
+        <p id="emptyStateSubtitle" class="text-sm text-slate-300">Seleziona un altro giorno della settimana o cambia categoria.</p>
+        <button id="btnResetFilterEmpty" type="button" class="hidden mx-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow transition cursor-pointer">
+          Mostra tutti gli eventi del giorno
+        </button>
       </div>
     </main>
 
@@ -740,6 +743,19 @@
       const DEFAULT_PIN = "1234";
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
+
+      function normalizeIsoDate(rawDate) {
+        const str = String(rawDate || "").trim();
+        const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+        if (isoMatch) {
+          return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+        }
+        const itMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (itMatch) {
+          return `${itMatch[3]}-${itMatch[2].padStart(2, "0")}-${itMatch[1].padStart(2, "0")}`;
+        }
+        return str;
+      }
 
       let state = {
         adminPin: DEFAULT_PIN,
@@ -1252,8 +1268,8 @@
           if (normalized) {
             state = {
               ...normalized,
-              selectedDate: days.includes(parsed.selectedDate) ? parsed.selectedDate : days[0],
-              selectedFilter: parsed.selectedFilter || "all"
+              selectedDate: days.includes(normalizeIsoDate(parsed.selectedDate)) ? normalizeIsoDate(parsed.selectedDate) : days[0],
+              selectedFilter: "all"
             };
           } else {
             state = { ...seed, selectedDate: days[0], selectedFilter: "all", updatedAt: 0 };
@@ -1289,8 +1305,8 @@
             const filled = players.filter(p => p.trim() !== "").length;
             cleanMatches[id] = {
               id: m.id || id,
-              date: String(m.date || fallbackDays[0]),
-              time: String(m.time || "19:00"),
+              date: normalizeIsoDate(m.date || fallbackDays[0]),
+              time: String(m.time || "19:00").trim(),
               type,
               court: String(m.court || "Campo 1"),
               level: String(m.level || formatTypeLabel(type)),
@@ -1385,11 +1401,11 @@
         }
 
         const currentDayHasEvents = Object.values(state.matches || {}).some(
-          m => String(m.date || "").trim() === String(state.selectedDate || "").trim()
+          m => normalizeIsoDate(m.date) === normalizeIsoDate(state.selectedDate)
         );
         if (!currentDayHasEvents) {
           const firstDayWithEvents = days.find(d =>
-            Object.values(state.matches || {}).some(m => String(m.date || "").trim() === d)
+            Object.values(state.matches || {}).some(m => normalizeIsoDate(m.date) === d)
           );
           if (firstDayWithEvents) {
             state.selectedDate = firstDayWithEvents;
@@ -1824,8 +1840,8 @@
 
         container.innerHTML = days.map((iso, idx) => {
           const info = formatItalianDateLabel(iso);
-          const isSelected = iso === state.selectedDate;
-          const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
+          const isSelected = normalizeIsoDate(iso) === normalizeIsoDate(state.selectedDate);
+          const dayMatchesCount = Object.values(state.matches).filter(m => normalizeIsoDate(m.date) === iso).length;
           const dayLabel = info.weekday;
 
           return `
@@ -1877,8 +1893,9 @@
 
         const slides = Array.from(grid.querySelectorAll(".event-slide-item"));
         const total = slides.length;
+        const isDesktopCarousel = window.innerWidth >= 768;
 
-        if (total === 0) {
+        if (total === 0 || !isDesktopCarousel) {
           toolbar.classList.add("hidden");
           dotsContainer.classList.add("hidden");
           dotsContainer.innerHTML = "";
@@ -1946,21 +1963,36 @@
       function renderMatches() {
         const grid = document.getElementById("matchesGrid");
         const emptyState = document.getElementById("emptyState");
+        const emptyTitle = document.getElementById("emptyStateTitle");
+        const emptySubtitle = document.getElementById("emptyStateSubtitle");
+        const resetFilterBtn = document.getElementById("btnResetFilterEmpty");
         if (!grid || !emptyState) return;
 
-        const list = Object.values(state.matches)
-          .filter(m => String(m.date || "").trim() === String(state.selectedDate || "").trim())
-          .filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter)
+        const targetDate = normalizeIsoDate(state.selectedDate);
+        const dayMatches = Object.values(state.matches)
+          .filter(m => normalizeIsoDate(m.date) === targetDate)
           .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+
+        const list = dayMatches.filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter);
 
         if (!list.length) {
           grid.innerHTML = "";
           grid.classList.add("hidden");
           emptyState.classList.remove("hidden");
+          if (dayMatches.length > 0 && state.selectedFilter !== "all") {
+            if (emptyTitle) emptyTitle.textContent = `Ci sono ${dayMatches.length} eventi in questo giorno, ma non nella categoria "${formatTypeLabel(state.selectedFilter)}"`;
+            if (emptySubtitle) emptySubtitle.textContent = "Tocca il pulsante qui sotto per visualizzare tutte le partite ed eventi del giorno.";
+            if (resetFilterBtn) resetFilterBtn.classList.remove("hidden");
+          } else {
+            if (emptyTitle) emptyTitle.textContent = "Nessun evento in programma per questo giorno";
+            if (emptySubtitle) emptySubtitle.textContent = "Seleziona un altro giorno della settimana o cambia categoria.";
+            if (resetFilterBtn) resetFilterBtn.classList.add("hidden");
+          }
           updateCarouselControls();
           return;
         }
 
+        if (resetFilterBtn) resetFilterBtn.classList.add("hidden");
         grid.classList.remove("hidden");
         emptyState.classList.add("hidden");
         grid.scrollLeft = 0;
@@ -2632,14 +2664,10 @@
           });
         });
 
-        document.getElementById("btnToggleAdmin")?.addEventListener("click", () => {
-          if (isAdmin) {
-            isAdmin = false;
-            updateAdminUi();
-            showToast("Area Admin bloccata.", "info");
-          } else {
-            openPinModal();
-          }
+        document.getElementById("btnResetFilterEmpty")?.addEventListener("click", () => {
+          state.selectedFilter = "all";
+          syncFilterButtons();
+          renderMatches();
         });
 
         document.getElementById("btnForceRefreshApp")?.addEventListener("click", () => {
