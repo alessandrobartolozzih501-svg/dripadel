@@ -264,6 +264,10 @@
             <p class="text-xs text-slate-300">Crea o modifica partite, quadrangolari, lezioni e lezioni partita, conferma i campi chiusi e controlla gli avvisi.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="btnEnableAdminNotifications" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 shadow transition flex items-center gap-1.5 cursor-pointer">
+              <span id="adminNotifIcon">🔔</span>
+              <span id="adminNotifLabel">Attiva notifiche</span>
+            </button>
             <button id="btnOpenNewMatch" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow transition cursor-pointer">
               + Nuovo Evento
             </button>
@@ -283,6 +287,7 @@
               <p class="text-xs text-slate-400">Destinatario notifiche: <span class="text-sky-300 font-semibold">alessandrobartolozzih501@gmail.com</span></p>
               <p id="emailSyncStatusText" class="text-xs font-bold text-emerald-300 mt-0.5"></p>
               <p id="cloudSyncStatusText" class="text-xs font-extrabold text-sky-300 mt-0.5"></p>
+              <p id="deviceAdminNotifStatusText" class="text-xs font-bold text-amber-300 mt-0.5"></p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnTestMail" type="button" class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 transition cursor-pointer">
@@ -703,6 +708,7 @@
 
       const STORAGE_KEY = "dripadel_state_v4";
       const DEVICE_ID_KEY = "dripadel_device_id_v1";
+      const ADMIN_DEVICE_NOTIF_KEY = "dripadel_admin_device_notif_v1";
       const DEFAULT_PIN = "1234";
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
@@ -733,6 +739,105 @@
       let hasPendingLocalChanges = false;
       let lastRemotePayloadJson = "";
       let deferredInstallPrompt = null;
+      const bookedCalendarEventsByMatch = {};
+      let calendarReminderTimer = null;
+      let deviceAdminNotifEnabled = false;
+      const notifiedClosedMatchIds = new Set();
+
+      function loadDeviceAdminNotifSetting() {
+        try {
+          deviceAdminNotifEnabled = localStorage.getItem(ADMIN_DEVICE_NOTIF_KEY) === "1";
+        } catch (_) {
+          deviceAdminNotifEnabled = false;
+        }
+      }
+
+      function saveDeviceAdminNotifSetting(enabled) {
+        deviceAdminNotifEnabled = Boolean(enabled);
+        try {
+          localStorage.setItem(ADMIN_DEVICE_NOTIF_KEY, deviceAdminNotifEnabled ? "1" : "0");
+        } catch (_) {}
+      }
+
+      function syncAdminNotificationButtonUi() {
+        const iconEl = document.getElementById("adminNotifIcon");
+        const labelEl = document.getElementById("adminNotifLabel");
+        const statusEl = document.getElementById("deviceAdminNotifStatusText");
+        const browserGranted = typeof Notification !== "undefined" && Notification.permission === "granted";
+
+        if (deviceAdminNotifEnabled) {
+          if (iconEl) iconEl.textContent = "🔔";
+          if (labelEl) labelEl.textContent = "Notifiche Attive";
+          if (statusEl) {
+            statusEl.textContent = browserGranted
+              ? "Notifiche su questo dispositivo: ATTIVE (arriveranno anche in modalità utente)"
+              : "Notifiche su questo dispositivo: ATTIVE in app (anche in modalità utente)";
+          }
+        } else {
+          if (iconEl) iconEl.textContent = "🔕";
+          if (labelEl) labelEl.textContent = "Attiva notifiche";
+          if (statusEl) {
+            statusEl.textContent = "Notifiche su questo dispositivo: disattivate — clicca 'Attiva notifiche' per riceverle anche come utente.";
+          }
+        }
+      }
+
+      async function toggleAdminNotificationsOnDevice() {
+        if (deviceAdminNotifEnabled) {
+          saveDeviceAdminNotifSetting(false);
+          syncAdminNotificationButtonUi();
+          showToast("Notifiche di chiusura prenotazione disattivate su questo dispositivo.", "info");
+          return;
+        }
+
+        let grantedBrowserNotif = false;
+        if (typeof Notification !== "undefined") {
+          if (Notification.permission === "granted") {
+            grantedBrowserNotif = true;
+          } else if (Notification.permission !== "denied") {
+            try {
+              const perm = await Notification.requestPermission();
+              grantedBrowserNotif = perm === "granted";
+            } catch (_) {
+              grantedBrowserNotif = false;
+            }
+          }
+        }
+
+        saveDeviceAdminNotifSetting(true);
+        syncAdminNotificationButtonUi();
+
+        const msg = grantedBrowserNotif
+          ? "Notifiche attivate su questo dispositivo! Ti avviserò di prenotare il campo anche quando sei come utente."
+          : "Notifiche attivate su questo dispositivo! Riceverai l'avviso di prenotare il campo anche entrando come utente.";
+        showToast(msg, "success");
+
+        if (grantedBrowserNotif) {
+          try {
+            new Notification("DRIPADEL — Notifiche Attive", {
+              body: "Riceverai un promemoria per prenotare il campo ogni volta che una prenotazione si chiude."
+            });
+          } catch (_) {}
+        }
+      }
+
+      function triggerFieldBookingReminderForClosedMatch(match, filledCount, maxSlots) {
+        if (!deviceAdminNotifEnabled || !match) return;
+        const closeKey = `${match.id}:${filledCount}/${maxSlots}`;
+        if (notifiedClosedMatchIds.has(closeKey)) return;
+        notifiedClosedMatchIds.add(closeKey);
+
+        const fieldMsg = `Prenotazione chiusa (${filledCount}/${maxSlots}): ricordati di prenotare il campo ${match.court} per ${formatTypeLabel(match.type)} del ${match.date} alle ${match.time}!`;
+        showToast(fieldMsg, "success");
+
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          try {
+            new Notification("DRIPADEL — Ricordati di prenotare il campo!", {
+              body: `${formatTypeLabel(match.type)} • ${match.date} alle ${match.time} • ${match.court} (${filledCount}/${maxSlots} posti)`
+            });
+          } catch (_) {}
+        }
+      }
 
       let toastTimer = null;
       function showToast(message, type = "info") {
@@ -1043,6 +1148,63 @@
         } catch (_) {}
       }
 
+      async function syncStateToCloud() {
+        if (!RTDB_BASE_URL) return;
+        if (isSavingRemote) {
+          pendingCloudSave = true;
+          return;
+        }
+
+        isSavingRemote = true;
+        pendingCloudSave = false;
+
+        try {
+          const payload = {
+            adminPin: state.adminPin || DEFAULT_PIN,
+            matches: state.matches || {},
+            matchesEmpty: Object.keys(state.matches || {}).length === 0,
+            deviceBookings: state.deviceBookings || {},
+            chat: state.chat || [],
+            adminAlerts: state.adminAlerts || [],
+            updatedAt: state.updatedAt || Date.now()
+          };
+
+          const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const errTxt = await res.text().catch(() => "");
+            lastCloudSyncStatus = `Errore salvataggio Firebase HTTP ${res.status}${errTxt ? `: ${errTxt}` : ""}`;
+            updateEmailSyncBadge();
+            return;
+          }
+
+          hasPendingLocalChanges = false;
+          lastRemotePayloadJson = JSON.stringify({
+            adminPin: payload.adminPin,
+            matches: payload.matches,
+            deviceBookings: payload.deviceBookings,
+            chat: payload.chat,
+            adminAlerts: payload.adminAlerts
+          });
+          persistLocalOnly();
+          lastCloudSyncStatus = `Salvato su Firebase (${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
+          updateEmailSyncBadge();
+        } catch (err) {
+          lastCloudSyncStatus = `Errore rete Firebase: ${(err && err.message) || "connessione"}`;
+          updateEmailSyncBadge();
+        } finally {
+          isSavingRemote = false;
+          if (pendingCloudSave || hasPendingLocalChanges) {
+            pendingCloudSave = false;
+            syncStateToCloud();
+          }
+        }
+      }
+
       function loadState() {
         const days = getNext7Days();
         const seed = buildSeedState();
@@ -1204,65 +1366,16 @@
         renderChat();
         renderAdminAlerts();
         renderAdminClosedCourtControls();
-      }
+        syncAdminNotificationButtonUi();
 
-      async function syncStateToCloud() {
-        if (isSavingRemote) {
-          pendingCloudSave = true;
-          updateEmailSyncBadge();
-          return;
-        }
-
-        isSavingRemote = true;
-        pendingCloudSave = false;
-        updateEmailSyncBadge();
-
-        try {
-          const matchesCount = Object.keys(state.matches || {}).length;
-          const currentUpdatedAt = state.updatedAt || Date.now();
-          const payload = {
-            adminPin: state.adminPin,
-            matches: matchesCount > 0 ? state.matches : {},
-            matchesEmpty: matchesCount === 0,
-            deviceBookings: state.deviceBookings || {},
-            chat: state.chat,
-            adminAlerts: state.adminAlerts,
-            updatedAt: currentUpdatedAt
-          };
-          const comparable = JSON.stringify({
-            adminPin: payload.adminPin,
-            matches: payload.matches,
-            deviceBookings: payload.deviceBookings,
-            chat: payload.chat,
-            adminAlerts: payload.adminAlerts
-          });
-
-          const res = await fetch(`${RTDB_BASE_URL}/${RTDB_NODE_PATH}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-            keepalive: true
-          });
-
-          if (res.ok) {
-            lastRemotePayloadJson = comparable;
-            if (!pendingCloudSave) {
-              hasPendingLocalChanges = false;
+        for (const m of Object.values(state.matches || {})) {
+          if (isMatchClosed(m)) {
+            const maxS = getMaxSlots(m.type);
+            const filledS = (m.players || []).slice(0, maxS).filter(p => String(p || "").trim() !== "").length;
+            const closeKey = `${m.id}:${filledS}/${maxS}`;
+            if (!notifiedClosedMatchIds.has(closeKey)) {
+              triggerFieldBookingReminderForClosedMatch(m, filledS, maxS);
             }
-            persistLocalOnly();
-            lastCloudSyncStatus = `Sincronizzato con Firebase (${new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" })})`;
-          } else {
-            const errTxt = await res.text().catch(() => "");
-            lastCloudSyncStatus = `Errore salvataggio Firebase HTTP ${res.status}${errTxt ? `: ${errTxt}` : ""}`;
-          }
-        } catch (err) {
-          lastCloudSyncStatus = `Salvato in locale (errore rete: ${(err && err.message) || "offline"})`;
-        } finally {
-          isSavingRemote = false;
-          updateEmailSyncBadge();
-          if (pendingCloudSave) {
-            pendingCloudSave = false;
-            syncStateToCloud();
           }
         }
       }
@@ -1444,6 +1557,125 @@
         const eventDate = new Date(y, (mo || 1) - 1, d || 1, hh || 0, mm || 0, 0);
         const diffHours = (eventDate.getTime() - Date.now()) / (1000 * 60 * 60);
         return diffHours <= 8;
+      }
+
+      function formatCalendarUtcStamp(dateObj) {
+        const yyyy = dateObj.getUTCFullYear();
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
+        const hh = String(dateObj.getUTCHours()).padStart(2, "0");
+        const min = String(dateObj.getUTCMinutes()).padStart(2, "0");
+        const ss = String(dateObj.getUTCSeconds()).padStart(2, "0");
+        return `${yyyy}${mm}${dd}T${hh}${min}${ss}Z`;
+      }
+
+      function escapeIcsText(text) {
+        return String(text || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/\r?\n/g, "\\n")
+          .replace(/;/g, "\\;")
+          .replace(/,/g, "\\,");
+      }
+
+      function buildCalendarEventPayload(match, playerName) {
+        const [y, mo, d] = String(match.date || "").split("-").map(Number);
+        const [hh, mm] = String(match.time || "19:00").split(":").map(Number);
+        const startLocal = new Date(y, (mo || 1) - 1, d || 1, hh || 0, mm || 0, 0);
+        const durationMin = getEventDurationMinutes(match.type);
+        const endLocal = new Date(startLocal.getTime() + durationMin * 60 * 1000);
+
+        const title = `DRIPADEL — ${formatTypeLabel(match.type)} (${match.court || "Campo"})`;
+        const location = `DRIPADEL — ${match.court || "Campo"}, Via Giuseppe Cerbara, 35 - Roma`;
+        const description = [
+          `Giocatore: ${playerName}`,
+          `Evento: ${formatTypeLabel(match.type)} (${match.level || "Evento aperto"})`,
+          `Campo: ${match.court || "Campo"}`,
+          `Info & Segreteria: 342 188 1563`
+        ].join("\n");
+
+        const startUtc = formatCalendarUtcStamp(startLocal);
+        const endUtc = formatCalendarUtcStamp(endLocal);
+        const googleUrl =
+          "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+          `&text=${encodeURIComponent(title)}` +
+          `&dates=${startUtc}/${endUtc}` +
+          `&details=${encodeURIComponent(description)}` +
+          `&location=${encodeURIComponent(location)}`;
+
+        return {
+          title,
+          location,
+          description,
+          startUtc,
+          endUtc,
+          googleUrl,
+          summaryLabel: `${formatTypeLabel(match.type)} • ${match.date} alle ${match.time} • ${match.court}`
+        };
+      }
+
+      function showCalendarSavePrompt(match, playerName) {
+        if (!match || !match.id) return;
+        const payload = buildCalendarEventPayload(match, playerName);
+        bookedCalendarEventsByMatch[match.id] = payload;
+
+        renderMatches();
+
+        clearTimeout(calendarReminderTimer);
+        calendarReminderTimer = setTimeout(() => {
+          delete bookedCalendarEventsByMatch[match.id];
+          renderMatches();
+        }, 25000);
+      }
+
+      function dismissCalendarSavePrompt(matchId) {
+        if (matchId && bookedCalendarEventsByMatch[matchId]) {
+          delete bookedCalendarEventsByMatch[matchId];
+          renderMatches();
+        }
+      }
+
+      function downloadBookedIcsFile(matchId = null) {
+        const calEvent = (matchId && bookedCalendarEventsByMatch[matchId])
+          || Object.values(bookedCalendarEventsByMatch)[0]
+          || null;
+        if (!calEvent) {
+          showToast("Nessun evento recente da salvare nel calendario.", "info");
+          return;
+        }
+
+        const { title, location, description, startUtc, endUtc } = calEvent;
+        const uid = `dripadel-${Date.now()}@dripadel.local`;
+        const nowUtc = formatCalendarUtcStamp(new Date());
+        const icsContent = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//DRIPADEL//Prenotazioni//IT",
+          "BEGIN:VEVENT",
+          `UID:${uid}`,
+          `DTSTAMP:${nowUtc}`,
+          `DTSTART:${startUtc}`,
+          `DTEND:${endUtc}`,
+          `SUMMARY:${escapeIcsText(title)}`,
+          `LOCATION:${escapeIcsText(location)}`,
+          `DESCRIPTION:${escapeIcsText(description)}`,
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+
+        try {
+          const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "dripadel-evento.ics";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("File calendario (.ICS) pronto per il salvataggio!", "success");
+        } catch (_) {
+          showToast("Impossibile scaricare il file .ICS su questo browser.", "error");
+        }
       }
 
       async function sendClosedCourtEmail(match, lastPlayerName, filledCount, maxSlots) {
@@ -1733,7 +1965,7 @@
                         >
                           Disdici
                         </button>`
-                      : (!isAdmin && lockedBy8h && !isMaestroSlot && isOwnSlot
+                      : (!isAdmin && lockedBy8h && !isMaestroSlot
                           ? `<button
                               type="button"
                               data-cancel-match="${match.id}"
@@ -1743,7 +1975,7 @@
                             >
                               Disdici
                             </button>`
-                          : `<span class="text-[11px] font-semibold text-slate-400 flex-shrink-0">${isMaestroSlot ? "Maestro" : (lockedBy8h ? "Entro 8h" : "Occupato")}</span>`)
+                          : `<span class="text-[11px] font-semibold text-slate-400 flex-shrink-0">${isMaestroSlot ? "Maestro" : "Occupato"}</span>`)
                   }
                 </div>
               `;
@@ -1772,39 +2004,66 @@
                   <div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeColor}">
-                        ${escapeHtml(formatTypeLabel(match.type))}
+                        ${escapeHtml(formatTypeLabel(type))}
                       </span>
-                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
-                        ${escapeHtml(match.court)}
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-800 text-white border border-slate-700">
+                        ${escapeHtml(match.time || "")}
+                      </span>
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-200 border border-sky-400/30">
+                        ${escapeHtml(match.court || "Campo 1")}
                       </span>
                     </div>
-                    <h3 class="text-xl font-black text-white mt-1.5">${escapeHtml(match.time)}</h3>
-                    <p class="text-xs text-slate-300">${escapeHtml(match.level || "Evento aperto")}</p>
+                    <p class="text-xs font-semibold text-slate-300 mt-1.5">${escapeHtml(match.level || formatTypeLabel(type))}</p>
                   </div>
 
                   <div class="text-right flex-shrink-0">
-                    <span class="inline-block px-2.5 py-1 rounded-xl text-xs font-black ${
-                      isFull
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                        : "bg-sky-500/15 text-sky-300 border border-sky-400/30"
-                    }">
-                      ${filled}/${maxSlots} posti
-                    </span>
-                    ${
-                      isAdmin
-                        ? `<div class="mt-1.5 flex items-center justify-end gap-1">
-                            <button type="button" data-edit-match="${match.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 cursor-pointer">Modifica</button>
-                            <button type="button" data-delete-match="${match.id}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 cursor-pointer">Elimina</button>
-                          </div>`
-                        : ""
-                    }
+                    <span class="text-xs font-black ${isFull ? "text-emerald-300" : "text-lime-300"}">${filled}/${maxSlots}</span>
+                    <p class="text-[10px] uppercase tracking-wider font-bold ${isFull ? "text-emerald-300" : "text-slate-400"}">
+                      ${isFull ? "Chiuso" : "Aperto"}
+                    </p>
                   </div>
                 </div>
 
-                <div class="space-y-2">${slotsHtml}</div>
+                ${
+                  isAdmin
+                    ? `<div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" data-edit-match="${match.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-400/40 transition cursor-pointer">
+                          Modifica
+                        </button>
+                        <button type="button" data-delete-match="${match.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/40 transition cursor-pointer">
+                          Elimina
+                        </button>
+                      </div>`
+                    : ""
+                }
+
+                <div class="space-y-2">
+                  ${slotsHtml}
+                </div>
               </div>
 
-              <div class="pt-2 border-t border-slate-800/80">
+              <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                ${
+                  bookedCalendarEventsByMatch[match.id]
+                    ? `<div class="rounded-2xl p-3 bg-lime-400/15 border border-lime-400/50 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-lime-300">📅 Posto prenotato! Vuoi salvarlo nel calendario?</p>
+                            <p class="text-[11px] text-slate-200 truncate">${escapeHtml(bookedCalendarEventsByMatch[match.id].summaryLabel)}</p>
+                          </div>
+                          <button type="button" data-dismiss-cal="${match.id}" aria-label="Chiudi promemoria calendario" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer flex-shrink-0">✕</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <a href="${escapeHtml(bookedCalendarEventsByMatch[match.id].googleUrl)}" target="_blank" rel="noopener noreferrer" class="min-h-[34px] px-3 py-1 rounded-xl text-[11px] font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 flex items-center transition">
+                            Google Calendar
+                          </a>
+                          <button type="button" data-ics-match="${match.id}" class="min-h-[34px] px-3 py-1 rounded-xl text-[11px] font-extrabold bg-sky-400 hover:bg-sky-300 text-slate-950 flex items-center transition cursor-pointer">
+                            Scarica .ICS
+                          </button>
+                        </div>
+                      </div>`
+                    : ""
+                }
                 ${
                   isCourtConfirmed
                     ? `<div class="rounded-xl px-3 py-2 bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold flex items-center justify-between gap-2">
@@ -1819,6 +2078,18 @@
             </article>
           `;
         }).join("");
+
+        grid.querySelectorAll("[data-ics-match]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            downloadBookedIcsFile(btn.getAttribute("data-ics-match"));
+          });
+        });
+
+        grid.querySelectorAll("[data-dismiss-cal]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            dismissCalendarSavePrompt(btn.getAttribute("data-dismiss-cal"));
+          });
+        });
 
         grid.querySelectorAll("[data-book-match]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -1975,8 +2246,10 @@
         renderMatches();
         renderAdminClosedCourtControls();
         showToast(`Posto ${slotIndex + 1} prenotato per ${fullName}!`, "success");
+        showCalendarSavePrompt(match, fullName);
 
         if (nowClosed) {
+          triggerFieldBookingReminderForClosedMatch(match, filledCount, maxSlots);
           await sendClosedCourtEmail(match, fullName, filledCount, maxSlots);
         }
       }
@@ -1989,11 +2262,14 @@
         if (!occupant) return;
 
         if (!isAdmin && canCancelWithin8Hours(match)) {
-          showToast("Per disdire entro le 8 ore dall'inizio dell'evento è necessario contattare il circolo (342 188 1563).", "error");
+          showToast("Mancano meno di 8 ore all'inizio: per disdire contattare la segreteria al 342 188 1563.", "error");
           return;
         }
 
-        if (!isAdmin && !sessionBookedNames.has(normalizeName(occupant))) {
+        const deviceSlot = getDeviceBookedSlotForMatch(match.id);
+        const isOwnSlot = deviceSlot === slotIndex || sessionBookedNames.has(normalizeName(occupant));
+
+        if (!isAdmin && !isOwnSlot) {
           showToast("Puoi disdire solo una postazione prenotata da te.", "error");
           return;
         }
@@ -2327,7 +2603,7 @@
 
         document.getElementById("btnChangePin")?.addEventListener("click", openChangePinModal);
         document.getElementById("cancelChangePinModal")?.addEventListener("click", closeChangePinModal);
-
+        document.getElementById("btnEnableAdminNotifications")?.addEventListener("click", toggleAdminNotificationsOnDevice);
         document.getElementById("btnInstallApp")?.addEventListener("click", openInstallAppModal);
         document.getElementById("closeInstallAppModal")?.addEventListener("click", closeInstallAppModal);
         document.getElementById("closeInstallAppModalBtn")?.addEventListener("click", closeInstallAppModal);
@@ -2446,10 +2722,12 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         getOrCreateDeviceId();
+        loadDeviceAdminNotifSetting();
         setupPwaInstallSupport();
         initEmailJsClient();
         loadState();
         updateEmailSyncBadge();
+        syncAdminNotificationButtonUi();
         syncFilterButtons();
         bindEvents();
         renderDayTabs();
