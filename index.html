@@ -123,6 +123,8 @@
       scroll-behavior: smooth;
       gap: 1rem;
       padding-bottom: 0.35rem;
+      width: 100%;
+      min-height: 1px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin;
       scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
@@ -144,18 +146,24 @@
 
     .event-slide-item {
       flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
       scroll-snap-align: start;
     }
 
     @media (min-width: 768px) {
       .event-slide-item {
         flex: 0 0 calc(50% - 0.5rem);
+        width: calc(50% - 0.5rem);
+        min-width: calc(50% - 0.5rem);
       }
     }
 
     @media (min-width: 1280px) {
       .event-slide-item {
         flex: 0 0 calc(33.333333% - 0.67rem);
+        width: calc(33.333333% - 0.67rem);
+        min-width: calc(33.333333% - 0.67rem);
       }
     }
   </style>
@@ -335,7 +343,7 @@
       <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
-    <main class="space-y-3">
+    <main id="eventsMainSection" class="space-y-3 scroll-mt-3">
       <div id="carouselToolbar" class="hidden glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-bold text-slate-200">
           <span id="carouselCategoryBadge" class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 border border-lime-400/30 font-extrabold"></span>
@@ -1814,9 +1822,16 @@
 
         container.querySelectorAll("[data-day]").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.selectedDate = btn.getAttribute("data-day") || days[0];
+            const chosenDay = btn.getAttribute("data-day") || days[0];
+            state.selectedDate = chosenDay;
             renderDayTabs();
             renderMatches();
+            if (window.innerWidth < 768) {
+              const eventsSection = document.getElementById("eventsMainSection");
+              if (eventsSection) {
+                eventsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
+            }
           });
         });
       }
@@ -1905,17 +1920,19 @@
         if (!grid || !emptyState) return;
 
         const list = Object.values(state.matches)
-          .filter(m => m.date === state.selectedDate)
+          .filter(m => String(m.date || "").trim() === String(state.selectedDate || "").trim())
           .filter(m => state.selectedFilter === "all" || m.type === state.selectedFilter)
           .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
 
         if (!list.length) {
           grid.innerHTML = "";
+          grid.classList.add("hidden");
           emptyState.classList.remove("hidden");
           updateCarouselControls();
           return;
         }
 
+        grid.classList.remove("hidden");
         emptyState.classList.add("hidden");
         grid.scrollLeft = 0;
 
@@ -2115,6 +2132,7 @@
         });
 
         updateCarouselControls();
+        window.requestAnimationFrame(updateCarouselControls);
       }
 
       function openBookModal(matchId, slotIndex) {
