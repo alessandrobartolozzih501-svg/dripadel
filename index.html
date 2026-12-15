@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DRIPADEL — Partite, Quadrangolari, Lezioni & Lezioni Partita</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#0a2548" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -413,12 +416,18 @@
       <div class="flex flex-col sm:items-end gap-2">
         <div class="sm:text-right">
           <p class="font-semibold text-lime-300">Info &amp; Segreteria: 342 188 1563</p>
-          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio</p>
+          <p class="text-slate-400">Disdetta consentita fino a 8 ore prima dell'inizio • <span id="appVersionBadge" class="text-slate-300 font-bold">v2.5</span></p>
         </div>
-        <button id="btnToggleAdmin" type="button" class="self-start sm:self-end px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-amber-400/20 text-slate-400 hover:text-amber-300 border border-slate-700/80 hover:border-amber-400/40 transition flex items-center gap-1.5 cursor-pointer">
-          <span id="adminBtnIcon">🔒</span>
-          <span id="adminBtnLabel">Area Admin</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnForceRefreshApp" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border border-sky-400/35 transition flex items-center gap-1.5 cursor-pointer">
+            <span>🔄</span>
+            <span>Aggiorna App</span>
+          </button>
+          <button id="btnToggleAdmin" type="button" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-amber-400/20 text-slate-400 hover:text-amber-300 border border-slate-700/80 hover:border-amber-400/40 transition flex items-center gap-1.5 cursor-pointer">
+            <span id="adminBtnIcon">🔒</span>
+            <span id="adminBtnLabel">Area Admin</span>
+          </button>
+        </div>
       </div>
     </footer>
   </div>
@@ -712,6 +721,7 @@
       const EMAILJS_PUBLIC_KEY = "hxPPpW_5jsIwwpSPh";
       const EMAILJS_SERVICE_ID = "service_x8zdvhr";
       const EMAILJS_TEMPLATE_ID = "template_kax9jky";
+      const APP_BUILD_VERSION = "2.5";
 
       const STORAGE_KEY = "dripadel_state_v4";
       const DEVICE_ID_KEY = "dripadel_device_id_v1";
@@ -2613,6 +2623,10 @@
           }
         });
 
+        document.getElementById("btnForceRefreshApp")?.addEventListener("click", () => {
+          forceHardReloadLatestVersion();
+        });
+
         document.getElementById("btnLockAdmin")?.addEventListener("click", () => {
           isAdmin = false;
           updateAdminUi();
@@ -2719,26 +2733,55 @@
           const text = String(textEl?.value || "").trim();
           if (!text) return;
 
+          if (!Array.isArray(state.chat)) {
+            state.chat = [];
+          }
           state.chat.push({
-            id: `c-${Date.now()}`,
+            id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
             author,
             text,
             time: new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })
           });
-          if (state.chat.length > 80) state.chat.shift();
-          saveState();
-          if (textEl) textEl.value = "";
-          renderChat();
-        });
-
-        window.addEventListener("beforeunload", () => {
-          if (hasPendingLocalChanges) {
-            syncStateToCloud();
+          if (state.chat.length > 60) {
+            state.chat = state.chat.slice(-60);
           }
+          if (textEl) textEl.value = "";
+          saveState();
+          renderChat();
         });
       }
 
+      async function clearBrowserCachesAndServiceWorkers() {
+        try {
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            for (const reg of regs) {
+              await reg.unregister();
+            }
+          }
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            for (const key of keys) {
+              await caches.delete(key);
+            }
+          }
+        } catch (_) {}
+      }
+
+      async function forceHardReloadLatestVersion() {
+        showToast("Aggiornamento all'ultima versione in corso...", "info");
+        await clearBrowserCachesAndServiceWorkers();
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("v", `${APP_BUILD_VERSION}_${Date.now()}`);
+          window.location.replace(url.toString());
+        } catch (_) {
+          window.location.reload(true);
+        }
+      }
+
       document.addEventListener("DOMContentLoaded", () => {
+        clearBrowserCachesAndServiceWorkers();
         getOrCreateDeviceId();
         loadDeviceAdminNotifSetting();
         setupPwaInstallSupport();
