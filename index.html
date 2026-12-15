@@ -853,6 +853,7 @@
       let calendarReminderTimer = null;
       let deviceAdminNotifEnabled = false;
       const notifiedClosedMatchIds = new Set();
+      const seenChatMessageIds = new Set();
       let isInitialRemoteSnapshot = true;
       let latestPublishedFingerprint = "";
       let autoUpdateCheckTimer = null;
@@ -1189,40 +1190,49 @@
       function notifyAdminOnNewChatMessage(msg) {
         if (!msg || typeof msg !== "object") return;
         const msgId = String(msg.id || "");
-        if (!msgId || msgId === lastSeenChatMessageId) return;
+        if (!msgId || seenChatMessageIds.has(msgId)) return;
+        seenChatMessageIds.add(msgId);
         lastSeenChatMessageId = msgId;
 
         const author = String(msg.author || "Socio DRIPADEL").trim();
         const text = String(msg.text || "").trim();
         if (!text) return;
 
-        const alertEntry = {
-          id: `al-chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          timestamp: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
-          to: NOTIFICATION_EMAIL,
-          subject: `DRIPADEL — Nuovo messaggio in chat da ${author}`,
-          message: `${author} (${msg.time || "ora"}): "${text}"`,
-          sentViaEmailJs: false,
-          errorDetail: ""
-        };
-
         if (!Array.isArray(state.adminAlerts)) {
           state.adminAlerts = [];
         }
-        state.adminAlerts.unshift(alertEntry);
-        if (state.adminAlerts.length > 40) {
-          state.adminAlerts.length = 40;
-        }
-        saveState();
-        renderAdminAlerts();
 
-        const shouldAlertDevice = isAdmin || deviceAdminNotifEnabled;
+        const alreadyExists = state.adminAlerts.some(a => a && String(a.sourceChatId || "") === msgId);
+        if (!alreadyExists) {
+          const alertEntry = {
+            id: `al-chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            sourceChatId: msgId,
+            pinnedUntilClosed: true,
+            acknowledged: false,
+            timestamp: new Date().toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+            to: NOTIFICATION_EMAIL,
+            subject: `💬 Chat da ${author} — Resta visibile finché non la chiudi`,
+            message: `${author} (${msg.time || "ora"}): "${text}"`,
+            sentViaEmailJs: false,
+            errorDetail: ""
+          };
+          state.adminAlerts.unshift(alertEntry);
+          if (state.adminAlerts.length > 60) {
+            state.adminAlerts.length = 60;
+          }
+          saveState();
+          renderAdminAlerts();
+        }
+
+        const shouldAlertDevice = Boolean(isAdmin || deviceAdminNotifEnabled);
         if (shouldAlertDevice) {
           showToast(`💬 Nuovo messaggio in chat da ${author}: "${text}"`, "info");
           if (typeof Notification !== "undefined" && Notification.permission === "granted") {
             try {
               new Notification(`DRIPADEL — Chat da ${author}`, {
-                body: text
+                body: text,
+                tag: `dripadel-chat-${msgId}`,
+                requireInteraction: true
               });
             } catch (_) {}
           }
@@ -1685,14 +1695,21 @@
           }
         }
 
-        const latestChatMsg = Array.isArray(state.chat) && state.chat.length
-          ? state.chat[state.chat.length - 1]
-          : null;
-        if (latestChatMsg) {
-          if (!isInitialRemoteSnapshot && String(latestChatMsg.id || "") !== lastSeenChatMessageId) {
-            notifyAdminOnNewChatMessage(latestChatMsg);
-          } else {
-            lastSeenChatMessageId = String(latestChatMsg.id || "");
+        const chatList = Array.isArray(state.chat) ? state.chat : [];
+        if (chatList.length) {
+          for (const cMsg of chatList) {
+            const cId = String((cMsg && cMsg.id) || "");
+            if (!cId) continue;
+            if (isInitialRemoteSnapshot) {
+              seenChatMessageIds.add(cId);
+              lastSeenChatMessageId = cId;
+              const alreadyPinned = Array.isArray(state.adminAlerts) && state.adminAlerts.some(a => a && String(a.sourceChatId || "") === cId);
+              if (!alreadyPinned && (isAdmin || deviceAdminNotifEnabled)) {
+                notifyAdminOnNewChatMessage(cMsg);
+              }
+            } else if (!seenChatMessageIds.has(cId)) {
+              notifyAdminOnNewChatMessage(cMsg);
+            }
           }
         }
 
@@ -3097,152 +3114,50 @@
         if (!listEl) return;
 
         if (!Array.isArray(state.adminAlerts) || !state.adminAlerts.length) {
-          listEl.innerHTML = `<p class="text-xs text-slate-400">Nessun avviso di chiusura campo registrato.</p>`;
+          listEl.innerHTML = `<p class="text-xs text-slate-400">Nessun avviso di chiusura campo o chat registrato.</p>`;
           return;
         }
 
-        listEl.innerHTML = state.adminAlerts.map(al => `
-          <div class="rounded-xl p-2.5 bg-slate-950/70 border ${al.sentViaEmailJs ? "border-emerald-500/30" : "border-amber-500/30"} text-xs space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold ${al.sentViaEmailJs ? "text-emerald-300" : "text-amber-300"}">${escapeHtml(al.subject || "Avviso Chiusura")}</span>
-              <span class="text-[11px] text-slate-400">${escapeHtml(al.timestamp || "")}</span>
+        listEl.innerHTML = state.adminAlerts.map(al => {
+          const isPinnedChat = Boolean(al.pinnedUntilClosed || al.sourceChatId);
+          return `
+            <div data-alert-id="${escapeHtml(al.id || "")}" class="rounded-xl p-3 bg-slate-950/85 border ${
+              isPinnedChat
+                ? "border-amber-400/60 ring-1 ring-amber-400/25"
+                : al.sentViaEmailJs
+                  ? "border-emerald-500/30"
+                  : "border-amber-500/30"
+            } text-xs space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-extrabold ${isPinnedChat ? "text-amber-300" : al.sentViaEmailJs ? "text-emerald-300" : "text-amber-300"}">${escapeHtml(al.subject || "Avviso Chiusura")}</span>
+                    ${isPinnedChat ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[10px] font-black">📌 FISSA FINO A CHIUSURA</span>` : ""}
+                  </div>
+                  <span class="block text-[11px] text-slate-400">${escapeHtml(al.timestamp || "")}</span>
+                </div>
+                <button
+                  type="button"
+                  data-dismiss-alert="${escapeHtml(al.id || "")}"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 hover:bg-rose-500/25 text-slate-200 hover:text-rose-200 border border-slate-700 hover:border-rose-400/40 transition cursor-pointer flex-shrink-0"
+                >
+                  Chiudi
+                </button>
+              </div>
+              <p class="text-slate-200 whitespace-pre-line font-medium">${escapeHtml(al.message || "")}</p>
             </div>
-            <p class="text-slate-300 whitespace-pre-line">${escapeHtml(al.message || "")}</p>
-          </div>
-        `).join("");
-      }
+          `;
+        }).join("");
 
-      function renderChat() {
-        const container = document.getElementById("chatMessages");
-        if (!container) return;
-
-        if (!Array.isArray(state.chat) || !state.chat.length) {
-          container.innerHTML = `<p class="text-xs text-slate-400">Nessun messaggio in bacheca. Scrivi il primo messaggio qui sotto!</p>`;
-          return;
-        }
-
-        container.innerHTML = state.chat.map(msg => `
-          <div class="rounded-2xl px-3.5 py-2.5 bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-xs font-extrabold text-lime-300">${escapeHtml(msg.author || "Socio DRIPADEL")}</p>
-              <p class="text-sm text-slate-100 break-words mt-0.5">${escapeHtml(msg.text || "")}</p>
-            </div>
-            <span class="text-[11px] text-slate-400 flex-shrink-0">${escapeHtml(msg.time || "")}</span>
-          </div>
-        `).join("");
-
-        container.scrollTop = container.scrollHeight;
-      }
-
-      async function clearBrowserCachesAndServiceWorkers() {
-        try {
-          if ("serviceWorker" in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            for (const reg of regs) {
-              await reg.unregister();
-            }
-          }
-          if ("caches" in window) {
-            const keys = await caches.keys();
-            for (const key of keys) {
-              await caches.delete(key);
-            }
-          }
-        } catch (_) {}
-      }
-
-      function computeDocumentFingerprint(htmlText, headersObj = {}) {
-        const cleanHtml = String(htmlText || "")
-          .replace(/\?v=[^"'&\s)]+/g, "")
-          .replace(/data-auto-ts="[^"]*"/g, "")
-          .trim();
-        let hash = 2166136261;
-        for (let i = 0; i < cleanHtml.length; i++) {
-          hash ^= cleanHtml.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        const etag = String(headersObj.etag || "");
-        const lastMod = String(headersObj.lastModified || "");
-        return `${(hash >>> 0).toString(16)}_${cleanHtml.length}_${etag}_${lastMod}`;
-      }
-
-      async function checkPublishedSiteUpdate(forceReloadIfChanged = false) {
-        if (autoReloadInProgress) return false;
-        if (window.location.protocol === "file:") return false;
-
-        try {
-          const baseUrl = new URL(window.location.href);
-          baseUrl.searchParams.delete("v");
-          baseUrl.searchParams.set("_check", `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
-
-          const res = await fetch(baseUrl.toString(), {
-            method: "GET",
-            cache: "no-store",
-            headers: {
-              "Cache-Control": "no-cache, no-store, must-revalidate",
-              "Pragma": "no-cache",
-              "Expires": "0"
-            }
+        listEl.querySelectorAll("[data-dismiss-alert]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const alertId = btn.getAttribute("data-dismiss-alert");
+            if (!alertId) return;
+            state.adminAlerts = (state.adminAlerts || []).filter(item => String(item && item.id) !== alertId);
+            saveState();
+            renderAdminAlerts();
+            showToast("Notifica chiusa dal pannello Admin.", "info");
           });
-
-          if (!res.ok) return false;
-          const htmlText = await res.text();
-          if (!htmlText || !/<html[\s>]/i.test(htmlText)) return false;
-
-          const fingerprint = computeDocumentFingerprint(htmlText, {
-            etag: res.headers.get("etag") || "",
-            lastModified: res.headers.get("last-modified") || ""
-          });
-
-          if (!latestPublishedFingerprint) {
-            latestPublishedFingerprint = fingerprint;
-            return false;
-          }
-
-          if (fingerprint && fingerprint !== latestPublishedFingerprint) {
-            latestPublishedFingerprint = fingerprint;
-            if (forceReloadIfChanged) {
-              await forceHardReloadLatestVersion(true);
-            } else {
-              autoReloadInProgress = true;
-              showToast("Nuova versione del sito pubblicata! Aggiornamento automatico in corso...", "success");
-              await clearBrowserCachesAndServiceWorkers();
-              setTimeout(() => {
-                try {
-                  const target = new URL(window.location.href);
-                  target.searchParams.set("v", `${APP_BUILD_VERSION}_${Date.now()}`);
-                  window.location.replace(target.toString());
-                } catch (_) {
-                  window.location.reload();
-                }
-              }, 900);
-            }
-            return true;
-          }
-          return false;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function startAutomaticPublishSync() {
-        checkPublishedSiteUpdate(false);
-
-        clearInterval(autoUpdateCheckTimer);
-        autoUpdateCheckTimer = setInterval(() => {
-          if (!document.hidden) {
-            checkPublishedSiteUpdate(false);
-          }
-        }, 12000);
-
-        window.addEventListener("focus", () => {
-          checkPublishedSiteUpdate(false);
-        });
-
-        document.addEventListener("visibilitychange", () => {
-          if (!document.hidden) {
-            checkPublishedSiteUpdate(false);
-          }
         });
       }
 
@@ -3414,9 +3329,16 @@
         });
 
         document.getElementById("btnClearAdminAlerts")?.addEventListener("click", () => {
-          state.adminAlerts = [];
+          const remainingPinned = (state.adminAlerts || []).filter(item => item && (item.pinnedUntilClosed || item.sourceChatId));
+          state.adminAlerts = remainingPinned;
           saveState();
           renderAdminAlerts();
+          showToast(
+            remainingPinned.length
+              ? `Avvisi non fissi puliti. Le ${remainingPinned.length} notifiche chat restano aperte finché non le chiudi singolarmente.`
+              : "Avvisi puliti.",
+            "info"
+          );
         });
 
         document.getElementById("closeBookModal")?.addEventListener("click", closeBookModal);
@@ -3522,6 +3444,68 @@
         startRealtimeSync();
         startAutomaticPublishSync();
       });
+
+      function renderChat() {
+        const listEl = document.getElementById("chatMessages");
+        if (!listEl) return;
+
+        const messages = Array.isArray(state.chat) ? state.chat : [];
+        if (!messages.length) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400">Nessun messaggio in bacheca. Scrivi il primo messaggio qui sotto!</p>`;
+          return;
+        }
+
+        listEl.innerHTML = messages.map(msg => `
+          <div class="rounded-2xl p-3 bg-slate-900/85 border border-slate-700/75 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-lime-300">${escapeHtml(msg.author || "Socio DRIPADEL")}</span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(msg.time || "")}</span>
+            </div>
+            <p class="text-slate-100 whitespace-pre-line break-words">${escapeHtml(msg.text || "")}</p>
+          </div>
+        `).join("");
+      }
+
+      async function clearBrowserCachesAndServiceWorkers() {
+        try {
+          if ("caches" in window && typeof caches.keys === "function") {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+        } catch (_) {}
+
+        try {
+          if ("serviceWorker" in navigator && typeof navigator.serviceWorker.getRegistrations === "function") {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.unregister()));
+          }
+        } catch (_) {}
+      }
+
+      function startAutomaticPublishSync() {
+        clearInterval(autoUpdateCheckTimer);
+        autoUpdateCheckTimer = setInterval(async () => {
+          if (autoReloadInProgress || isSavingRemote || hasPendingLocalChanges) return;
+          try {
+            const bust = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            const res = await fetch(window.location.href.split("#")[0] + (window.location.href.includes("?") ? "&" : "?") + `probe=${bust}`, {
+              cache: "no-store",
+              headers: { "Cache-Control": "no-cache" }
+            });
+            if (!res.ok) return;
+            const htmlText = await res.text();
+            const matchVer = htmlText.match(/APP_BUILD_VERSION\s*=\s*["']([^"']+)["']/);
+            const remoteVer = matchVer ? matchVer[1] : "";
+            const fp = `${remoteVer}:${htmlText.length}`;
+            if (!latestPublishedFingerprint) {
+              latestPublishedFingerprint = fp;
+            } else if (remoteVer && remoteVer !== APP_BUILD_VERSION && fp !== latestPublishedFingerprint) {
+              latestPublishedFingerprint = fp;
+              await forceHardReloadLatestVersion(true);
+            }
+          } catch (_) {}
+        }, 45000);
+      }
     })();
   </script>
 </body>
