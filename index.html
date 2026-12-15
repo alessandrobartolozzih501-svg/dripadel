@@ -176,9 +176,9 @@
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
     <header class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-black flex items-center justify-center">
+      <div class="flex flex-col items-center gap-4">
+        <div class="w-full flex flex-row items-center justify-center gap-3.5 sm:gap-6 min-w-0">
+          <div class="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl overflow-hidden flex-shrink-0 shadow-xl ring-2 ring-lime-400/70 bg-black flex items-center justify-center">
             <svg viewBox="0 0 220 250" class="w-full h-full" role="img" aria-label="Logo Dri Padel Centro Sportivo Dribbling">
               <defs>
                 <linearGradient id="dpSky" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -238,14 +238,13 @@
               <text x="110" y="230" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="22" fill="#15803d">DRIBBLING</text>
             </svg>
           </div>
-          <div class="min-w-0">
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">DRIPADEL</h1>
-            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Partite, Quadrangolari, Lezioni &amp; Lezioni Partita • Via Giuseppe Cerbara, 35 - Roma</p>
-            <p class="text-xs text-lime-300/90 font-medium mt-0.5">Maestri: Alessandro e Fabrizio Bartolozzi • Tel: 342 188 1563</p>
+          <div class="min-w-0 text-left">
+            <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-none">DRIPADEL</h1>
+            <p class="text-base sm:text-2xl font-bold text-slate-100 mt-1.5 leading-snug">Partite, Quadrangolari, Lezioni &amp; Lezioni Partita</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <button id="btnInstallApp" type="button" class="min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-yellow-400 hover:bg-yellow-300 text-slate-950 shadow-lg transition flex items-center gap-2 cursor-pointer">
             <span>📲</span>
             <span id="installAppLabel">Installa App</span>
@@ -997,7 +996,7 @@
       function formatItalianDateLabel(isoDate) {
         const [y, m, d] = isoDate.split("-").map(Number);
         const dt = new Date(y, (m || 1) - 1, d || 1);
-        const weekday = dt.toLocaleDateString("it-IT", { weekday: "short" });
+        const weekday = dt.toLocaleDateString("it-IT", { weekday: "long" });
         const dayNum = String(dt.getDate()).padStart(2, "0");
         const monthShort = dt.toLocaleDateString("it-IT", { month: "short" });
         return {
@@ -1790,7 +1789,7 @@
           const info = formatItalianDateLabel(iso);
           const isSelected = iso === state.selectedDate;
           const dayMatchesCount = Object.values(state.matches).filter(m => m.date === iso).length;
-          const dayLabel = idx === 0 ? "Oggi" : idx === 1 ? "Domani" : info.weekday;
+          const dayLabel = info.weekday;
 
           return `
             <button
@@ -1803,8 +1802,8 @@
               }"
             >
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-extrabold">${escapeHtml(dayLabel)}</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                <span class="text-xs font-extrabold truncate">${escapeHtml(dayLabel)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black flex-shrink-0 ${
                   isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-lime-300"
                 }">${dayMatchesCount}</span>
               </div>
@@ -1965,7 +1964,7 @@
                         >
                           Disdici
                         </button>`
-                      : (!isAdmin && lockedBy8h && !isMaestroSlot
+                      : (!isAdmin && lockedBy8h && !isMaestroSlot && isOwnSlot
                           ? `<button
                               type="button"
                               data-cancel-match="${match.id}"
@@ -2261,21 +2260,22 @@
         const occupant = String((match.players && match.players[slotIndex]) || "").trim();
         if (!occupant) return;
 
+        const deviceSlot = getDeviceBookedSlotForMatch(match.id);
+        const isOwnSlot = deviceSlot === slotIndex || sessionBookedNames.has(normalizeName(occupant));
+
+        if (!isAdmin && !isOwnSlot) {
+          showToast("Non puoi disdire la prenotazione di un altro giocatore.", "error");
+          return;
+        }
+
         if (!isAdmin && canCancelWithin8Hours(match)) {
           showToast("Mancano meno di 8 ore all'inizio: per disdire contattare la segreteria al 342 188 1563.", "error");
           return;
         }
 
-        const deviceSlot = getDeviceBookedSlotForMatch(match.id);
-        const isOwnSlot = deviceSlot === slotIndex || sessionBookedNames.has(normalizeName(occupant));
-
-        if (!isAdmin && !isOwnSlot) {
-          showToast("Puoi disdire solo una postazione prenotata da te.", "error");
-          return;
-        }
-
         match.players[slotIndex] = "";
         removeDeviceBookingForSlot(match.id, slotIndex);
+        sessionBookedNames.delete(normalizeName(occupant));
         match.courtConfirmed = false;
         saveState();
         renderDayTabs();
