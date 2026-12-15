@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DRIPADEL — Partite, Quadrangolari, Lezioni & Lezioni Partita</title>
+  <title>DRIPADEL — Partite, Quadrangolari, Lezioni &amp; Lezioni Partita</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
@@ -190,12 +190,14 @@
     <div class="padel-ball b4"></div>
   </div>
 
-  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold items-center justify-between gap-3">
+  <!-- Banner avvisi in tempo reale -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold items-center justify-between gap-3">
     <span id="toastMessage"></span>
     <button id="toastClose" type="button" class="text-xs uppercase tracking-wider opacity-80 hover:opacity-100 font-bold cursor-pointer">Chiudi</button>
   </div>
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
+    <!-- Intestazione DRIPADEL -->
     <header class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl">
       <div class="flex flex-col items-center gap-4">
         <div class="w-full flex flex-row items-center justify-center gap-3.5 sm:gap-6 min-w-0">
@@ -277,6 +279,7 @@
         </div>
       </div>
 
+      <!-- Pannello Amministratore -->
       <section id="adminPanel" class="hidden mt-5 pt-5 border-t border-slate-700/70 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
           <div>
@@ -323,6 +326,7 @@
         </div>
       </section>
 
+      <!-- Regole essenziali -->
       <div class="mt-4 pt-4 border-t border-slate-700/70 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-slate-200">
         <div class="bg-slate-900/70 border border-slate-700/60 rounded-xl px-3.5 py-2.5 flex items-center">
           <p><strong class="text-lime-300">Nome e Cognome obbligatori</strong> <span class="text-slate-300">(l'utente può prenotare un solo posto per ogni evento).</span></p>
@@ -337,8 +341,19 @@
       </div>
     </header>
 
+    <!-- Programmazione Settimanale: prima i 7 giorni, poi sotto i filtri allineati -->
     <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
-      <div class="space-y-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Programmazione Settimanale (7 Giorni)</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="selectedDayOpenSummary" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-lime-400/15 text-lime-200 border border-lime-400/35"></span>
+          <span id="selectedDayHeading" class="text-xs sm:text-sm font-extrabold text-lime-300"></span>
+        </div>
+      </div>
+
+      <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+
+      <div class="space-y-2.5 border-t border-slate-800/80 pt-3">
         <div id="typeFilterBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" data-filter="partita" aria-pressed="false" class="filter-btn w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">🎾 Partite</button>
           <button type="button" data-filter="quadrangolare" aria-pressed="false" class="filter-btn w-full min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">🏆 Quadrangolari</button>
@@ -363,18 +378,9 @@
           </div>
         </div>
       </div>
-
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-slate-800/80 pt-3">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Programmazione Settimanale (7 Giorni)</span>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="selectedDayOpenSummary" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-lime-400/15 text-lime-200 border border-lime-400/35"></span>
-          <span id="selectedDayHeading" class="text-xs sm:text-sm font-extrabold text-lime-300"></span>
-        </div>
-      </div>
-
-      <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
+    <!-- Schede eventi a scorrimento -->
     <main id="eventsMainSection" class="space-y-3 scroll-mt-3">
       <div id="carouselToolbar" class="hidden glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold text-slate-200 min-w-0">
@@ -403,6 +409,7 @@
       </div>
     </main>
 
+    <!-- Riquadro separato e sfogliabile per Le Mie Prenotazioni sotto le partite -->
     <section id="myBookingsStandaloneSection" class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl border-emerald-400/40 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -427,6 +434,7 @@
       </div>
     </section>
 
+    <!-- Bacheca & Chat Soci -->
     <section class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
         <div>
@@ -464,6 +472,7 @@
       </form>
     </section>
 
+    <!-- Footer con Aggiorna App e Area Admin -->
     <footer class="glass-panel rounded-3xl p-4 sm:p-5 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
         <p class="font-bold text-white">DRIPADEL — Centro Sportivo Dribbling</p>
@@ -488,6 +497,7 @@
     </footer>
   </div>
 
+  <!-- Modale Prenotazione Posto -->
   <div id="bookModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-slate-600/60 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -548,6 +558,7 @@
     </div>
   </div>
 
+  <!-- Modale Crea / Modifica Evento Admin -->
   <div id="matchModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl border-amber-400/40 space-y-4 my-auto">
       <div class="flex items-start justify-between gap-3">
@@ -620,6 +631,7 @@
     </div>
   </div>
 
+  <!-- Modale PIN Admin -->
   <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-sm rounded-3xl p-5 sm:p-6 shadow-2xl border-amber-400/40 space-y-4">
       <div>
@@ -650,6 +662,7 @@
     </div>
   </div>
 
+  <!-- Modale Cambio PIN -->
   <div id="changePinModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-sm rounded-3xl p-5 sm:p-6 shadow-2xl border-amber-400/40 space-y-4">
       <div>
@@ -678,6 +691,7 @@
     </div>
   </div>
 
+  <!-- Modale Contatti -->
   <div id="contactsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-slate-600/60 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -729,6 +743,7 @@
     </div>
   </div>
 
+  <!-- Modale Installazione App -->
   <div id="installAppModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl border-yellow-400/50 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -776,6 +791,7 @@
     (function () {
       "use strict";
 
+      // Configurazione base app e servizi esterni
       const NOTIFICATION_EMAIL = "alessandrobartolozzih501@gmail.com";
       const EMAILJS_PUBLIC_KEY = "hxPPpW_5jsIwwpSPh";
       const EMAILJS_SERVICE_ID = "service_x8zdvhr";
@@ -790,6 +806,7 @@
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
 
+      // Normalizza date in formato ISO YYYY-MM-DD
       function normalizeIsoDate(rawDate) {
         const str = String(rawDate || "").trim();
         const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -898,67 +915,21 @@
         }
       }
 
-      function getMyWeeklyBookings() {
-        const devId = getOrCreateDeviceId();
-        const results = [];
-        const allMatches = getAllMatchesArray()
-          .sort((a, b) => `${normalizeIsoDate(a.date)} ${a.time || ""}`.localeCompare(`${normalizeIsoDate(b.date)} ${b.time || ""}`));
-
-        for (const m of allMatches) {
-          const maxSlots = getMaxSlots(m.type);
-          const players = Array.isArray(m.players) ? m.players : [];
-          const devSlot = getDeviceBookedSlotForMatch(m.id, devId);
-          const ownedSet = deviceOwnedSlotsByMatch[m.id];
-
-          for (let i = 0; i < maxSlots; i++) {
-            const occ = String(players[i] || "").trim();
-            if (!occ) continue;
-            const isMatchByDevice = devSlot === i || (ownedSet && ownedSet.has(i));
-            if (isMatchByDevice) {
-              const filled = players.slice(0, maxSlots).filter(p => String(p || "").trim() !== "").length;
-              const isFull = filled >= maxSlots;
-              const isConfirmed = isFull && Boolean(m.courtConfirmed);
-              results.push({
-                match: m,
-                slotIndex: i,
-                playerName: occ,
-                isConfirmed,
-                isFull
-              });
-              break;
-            }
-          }
-        }
-        return results;
-      }
-
-      function isMatchBookedOnThisDevice(matchId) {
-        if (!matchId) return false;
-        const devId = getOrCreateDeviceId();
-        if (getDeviceBookedSlotForMatch(matchId, devId) !== -1) return true;
-        const ownedSet = deviceOwnedSlotsByMatch[matchId];
-        return Boolean(ownedSet && ownedSet.size > 0);
-      }
-
       function syncMineFilterButtonUi() {
-        const filterBtn = document.getElementById("btnFilterOnlyMineCards");
-        if (!filterBtn) return;
-        filterBtn.setAttribute("aria-pressed", onlyMyBookingsCardsFilter ? "true" : "false");
-        filterBtn.textContent = onlyMyBookingsCardsFilter ? "✓ Filtro attivo (Mostra tutte)" : "Filtra schede";
-        filterBtn.className = onlyMyBookingsCardsFilter
+        const standBtn = document.getElementById("btnFilterOnlyMineCardsStandalone");
+        if (!standBtn) return;
+        standBtn.setAttribute("aria-pressed", onlyMyBookingsCardsFilter ? "true" : "false");
+        standBtn.textContent = onlyMyBookingsCardsFilter ? "✓ Filtro attivo (Mostra tutte)" : "Filtra schede";
+        standBtn.className = onlyMyBookingsCardsFilter
           ? "px-2.5 py-1 rounded-lg text-[11px] font-black bg-emerald-400 text-slate-950 border border-emerald-300 cursor-pointer transition"
           : "px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-200 border border-emerald-400/40 cursor-pointer transition";
       }
 
       function renderMyBookingsSection() {
-        const badge = document.getElementById("myBookingsBadge");
         const standaloneCount = document.getElementById("myBookingsStandaloneCount");
         const listEl = document.getElementById("myBookingsList");
         const items = getMyWeeklyBookings();
 
-        if (badge) {
-          badge.textContent = String(items.length);
-        }
         if (standaloneCount) {
           standaloneCount.textContent = String(items.length);
         }
@@ -980,7 +951,7 @@
             <button
               type="button"
               data-jump-date="${escapeHtml(normDate)}"
-              class="snap-start flex-shrink-0 w-full sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333333%-0.5rem)] rounded-xl p-3 bg-slate-900/90 hover:bg-slate-800 border border-emerald-400/30 text-left transition cursor-pointer space-y-1"
+              class="snap-start flex-shrink-0 w-full sm:w-[calc(50%-0.375rem)] lg:w-[calc(33.333333%-0.5rem)] rounded-xl p-3 bg-slate-900/90 hover:bg-slate-800 border border-emerald-400/35 text-left transition cursor-pointer space-y-1"
             >
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Prenotazione ${idx + 1} di ${items.length}</span>
@@ -2803,7 +2774,6 @@
       function handleCancelSlot(matchId, slotIndex) {
         const match = state.matches[matchId];
         if (!match) return;
-        const maxSlots = getMaxSlots(match.type);
         const occupant = String((match.players && match.players[slotIndex]) || "").trim();
         if (!occupant) return;
 
@@ -3312,24 +3282,9 @@
           });
         });
 
-        document.getElementById("btnMyBookingsQuick")?.addEventListener("click", () => {
-          const section = document.getElementById("myBookingsStandaloneSection");
-          const panel = document.getElementById("myBookingsPanel");
-          const btn = document.getElementById("btnMyBookingsQuick");
-          if (panel) panel.classList.remove("hidden");
-          renderMyBookingsSection();
-          syncMineFilterButtonUi();
-          if (btn) btn.setAttribute("aria-pressed", "true");
-          section?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-
         document.getElementById("btnFilterOnlyMineCardsStandalone")?.addEventListener("click", () => {
           onlyMyBookingsCardsFilter = !onlyMyBookingsCardsFilter;
-          const standBtn = document.getElementById("btnFilterOnlyMineCardsStandalone");
-          if (standBtn) {
-            standBtn.setAttribute("aria-pressed", onlyMyBookingsCardsFilter ? "true" : "false");
-            standBtn.textContent = onlyMyBookingsCardsFilter ? "✓ Filtro attivo (Mostra tutte)" : "Filtra schede";
-          }
+          syncMineFilterButtonUi();
           renderMatches();
         });
 
@@ -3347,19 +3302,6 @@
           const card = listEl.firstElementChild;
           const step = card ? card.getBoundingClientRect().width + 12 : listEl.clientWidth;
           listEl.scrollBy({ left: step, behavior: "smooth" });
-        });
-
-        document.getElementById("btnFilterOnlyMineCards")?.addEventListener("click", () => {
-          onlyMyBookingsCardsFilter = !onlyMyBookingsCardsFilter;
-          syncMineFilterButtonUi();
-          renderMatches();
-        });
-
-        document.getElementById("btnCloseMyBookingsPanel")?.addEventListener("click", () => {
-          const panel = document.getElementById("myBookingsPanel");
-          const btn = document.getElementById("btnMyBookingsQuick");
-          if (panel) panel.classList.add("hidden");
-          if (btn) btn.setAttribute("aria-pressed", "false");
         });
 
         document.getElementById("btnResetFilterEmpty")?.addEventListener("click", () => {
@@ -3400,7 +3342,7 @@
           showToast("Uscito dalla modalità Amministratore.", "info");
         });
 
-        document.getElementById("btnForceRefreshApp")?.addEventListener("click", forceHardReloadLatestVersion);
+        document.getElementById("btnForceRefreshApp")?.addEventListener("click", () => forceHardReloadLatestVersion(false));
         document.getElementById("btnChangePin")?.addEventListener("click", openChangePinModal);
         document.getElementById("cancelChangePinModal")?.addEventListener("click", closeChangePinModal);
         document.getElementById("btnEnableAdminNotifications")?.addEventListener("click", toggleAdminNotificationsOnDevice);
