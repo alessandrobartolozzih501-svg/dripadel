@@ -339,9 +339,12 @@
 
     <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-xl space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-white">Programmazione Settimanale (7 Giorni)</h2>
-          <p id="selectedDateSubtitle" class="text-xs text-slate-300"></p>
+        <div class="flex items-center">
+          <button id="btnMyBookingsQuick" type="button" aria-pressed="false" class="min-h-[48px] px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 shadow-lg transition flex items-center gap-2.5 cursor-pointer">
+            <span>🙋</span>
+            <span>Le Mie Prenotazioni</span>
+            <span id="myBookingsBadge" class="px-2 py-0.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black">0</span>
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -354,11 +357,6 @@
           <button id="btnOnlyOpenSpots" type="button" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-lime-200 border border-lime-400/35 transition flex items-center gap-1.5 cursor-pointer">
             <span>🟢</span>
             <span>Solo Posti Liberi</span>
-          </button>
-          <button id="btnMyBookingsQuick" type="button" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 transition flex items-center gap-1.5 cursor-pointer">
-            <span>🙋</span>
-            <span>Le Mie Prenotazioni</span>
-            <span id="myBookingsBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 text-[10px] font-black">0</span>
           </button>
           <div id="timeSlotFilterBar" class="inline-flex rounded-xl bg-slate-900/90 p-1 border border-slate-700/80 gap-1">
             <button type="button" data-time-slot="morning" aria-pressed="false" class="time-slot-btn min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer">
@@ -379,6 +377,11 @@
           <button id="btnCloseMyBookingsPanel" type="button" class="text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer">Chiudi</button>
         </div>
         <div id="myBookingsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-t border-slate-800/80 pt-3">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Programmazione Settimanale (7 Giorni)</span>
+        <span id="selectedDayHeading" class="text-xs sm:text-sm font-extrabold text-lime-300"></span>
       </div>
 
       <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
@@ -820,6 +823,7 @@
       let calendarReminderTimer = null;
       let deviceAdminNotifEnabled = false;
       const notifiedClosedMatchIds = new Set();
+      let isInitialRemoteSnapshot = true;
 
       function matchesTimeSlot(matchTimeStr, slot) {
         if (!slot) return true;
@@ -874,16 +878,15 @@
       }
 
       function getMyWeeklyBookings() {
-        const days = getNext7Days();
+        const devId = getOrCreateDeviceId();
         const results = [];
         const allMatches = getAllMatchesArray()
-          .filter(m => days.includes(normalizeIsoDate(m.date)))
           .sort((a, b) => `${normalizeIsoDate(a.date)} ${a.time || ""}`.localeCompare(`${normalizeIsoDate(b.date)} ${b.time || ""}`));
 
         for (const m of allMatches) {
           const maxSlots = getMaxSlots(m.type);
           const players = Array.isArray(m.players) ? m.players : [];
-          const devSlot = getDeviceBookedSlotForMatch(m.id);
+          const devSlot = getDeviceBookedSlotForMatch(m.id, devId);
           const ownedSet = deviceOwnedSlotsByMatch[m.id];
 
           for (let i = 0; i < maxSlots; i++) {
@@ -919,12 +922,13 @@
         if (!listEl) return;
 
         if (!items.length) {
-          listEl.innerHTML = `<p class="text-xs text-slate-300 col-span-full">Nessuna prenotazione attiva trovata su questo dispositivo nella settimana.</p>`;
+          listEl.innerHTML = `<p class="text-xs text-slate-300 col-span-full">Nessuna prenotazione attiva trovata su questo dispositivo.</p>`;
           return;
         }
 
         listEl.innerHTML = items.map(item => {
-          const info = formatItalianDateLabel(normalizeIsoDate(item.match.date));
+          const normDate = normalizeIsoDate(item.match.date);
+          const info = formatItalianDateLabel(normDate);
           const statusBadge = item.isConfirmed
             ? `<span class="px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 text-[10px] font-extrabold">✅ Campo Confermato</span>`
             : `<span class="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-400/40 text-[10px] font-extrabold">⏳ In Attesa</span>`;
@@ -932,7 +936,7 @@
           return `
             <button
               type="button"
-              data-jump-date="${escapeHtml(normalizeIsoDate(item.match.date))}"
+              data-jump-date="${escapeHtml(normDate)}"
               class="rounded-xl p-2.5 bg-slate-900/90 hover:bg-slate-800 border border-emerald-400/30 text-left transition cursor-pointer space-y-1"
             >
               <div class="flex items-center justify-between gap-2">
@@ -1538,6 +1542,12 @@
 
       function applyRemoteSnapshot(rawData) {
         const days = getNext7Days();
+        const prevMatchesMap = state.matches && typeof state.matches === "object" ? state.matches : {};
+        const prevClosedById = new Map();
+        for (const [mId, mObj] of Object.entries(prevMatchesMap)) {
+          prevClosedById.set(mId, isMatchClosed(mObj));
+        }
+
         const normalized = normalizeRemoteState(rawData, days);
         if (!normalized) return;
 
@@ -1594,27 +1604,45 @@
           renderAdminClosedCourtControls();
           syncAdminNotificationButtonUi();
 
-          if (!isAdmin) {
-            const changedOnOtherDay = allMatchesList.find(
-              m => normalizeIsoDate(m.date) !== normalizeIsoDate(state.selectedDate) && days.includes(normalizeIsoDate(m.date))
-            );
-            if (changedOnOtherDay) {
-              const infoOther = formatItalianDateLabel(normalizeIsoDate(changedOnOtherDay.date));
-              showToast(`Aggiornamento in tempo reale: evento su ${infoOther.weekday} (${changedOnOtherDay.time}). Seleziona ${infoOther.weekday} per vederlo.`, "info");
+          if (!isAdmin && !isInitialRemoteSnapshot) {
+            const newlyCreated = allMatchesList.find(m => !prevMatchesMap[m.id] && days.includes(normalizeIsoDate(m.date)));
+            const modifiedMatch = !newlyCreated
+              ? allMatchesList.find(m => {
+                  if (!prevMatchesMap[m.id] || !days.includes(normalizeIsoDate(m.date))) return false;
+                  return JSON.stringify(prevMatchesMap[m.id]) !== JSON.stringify(m);
+                })
+              : null;
+
+            const targetMatch = newlyCreated || modifiedMatch;
+            if (targetMatch) {
+              const normTargetDate = normalizeIsoDate(targetMatch.date);
+              const infoTarget = formatItalianDateLabel(normTargetDate);
+              const maxS = getMaxSlots(targetMatch.type);
+              const filledS = (targetMatch.players || []).slice(0, maxS).filter(p => String(p || "").trim() !== "").length;
+              const freeS = Math.max(0, maxS - filledS);
+              const actionPrefix = newlyCreated ? "Nuova" : "Aggiornata";
+              const dayHint = normTargetDate !== normalizeIsoDate(state.selectedDate)
+                ? ` Seleziona ${infoTarget.weekday} per vederla.`
+                : "";
+              showToast(
+                `${actionPrefix} ${formatTypeLabel(targetMatch.type)} aperta da Admin: ${infoTarget.weekday} ${infoTarget.dayMonth} alle ${targetMatch.time} • ${targetMatch.court} (${freeS} ${freeS === 1 ? "posto libero" : "posti liberi"}).${dayHint}`,
+                "info"
+              );
             }
           }
         }
 
         for (const m of allMatchesList) {
-          if (isMatchClosed(m)) {
+          const nowClosed = isMatchClosed(m);
+          const wasClosed = prevClosedById.get(m.id) === true;
+          if (nowClosed && !wasClosed && !isInitialRemoteSnapshot) {
             const maxS = getMaxSlots(m.type);
             const filledS = (m.players || []).slice(0, maxS).filter(p => String(p || "").trim() !== "").length;
-            const closeKey = `${m.id}:${filledS}/${maxS}`;
-            if (!notifiedClosedMatchIds.has(closeKey)) {
-              triggerFieldBookingReminderForClosedMatch(m, filledS, maxS);
-            }
+            triggerFieldBookingReminderForClosedMatch(m, filledS, maxS);
           }
         }
+
+        isInitialRemoteSnapshot = false;
       }
 
       function getAllMatchesArray() {
@@ -2036,7 +2064,6 @@
 
       function renderDayTabs() {
         const container = document.getElementById("dayTabs");
-        const subtitle = document.getElementById("selectedDateSubtitle");
         if (!container) return;
 
         const days = getNext7Days();
@@ -2044,11 +2071,13 @@
           state.selectedDate = days[0];
         }
 
-        const allMatchesList = getAllMatchesArray();
-        const activeInfo = formatItalianDateLabel(state.selectedDate);
-        if (subtitle) {
-          subtitle.textContent = `Giorno selezionato: ${activeInfo.full}`;
+        const selectedInfo = formatItalianDateLabel(normalizeIsoDate(state.selectedDate));
+        const headingEl = document.getElementById("selectedDayHeading");
+        if (headingEl) {
+          headingEl.textContent = `Giorno selezionato: ${selectedInfo.full}`;
         }
+
+        const allMatchesList = getAllMatchesArray();
 
         container.innerHTML = days.map((iso) => {
           const info = formatItalianDateLabel(iso);
@@ -2726,6 +2755,10 @@
         const id = editingMatchId || `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         const existing = editingMatchId && state.matches[editingMatchId] ? state.matches[editingMatchId] : null;
         const filled = players.filter(p => String(p || "").trim() !== "").length;
+        const freeSpots = Math.max(0, maxSlots - filled);
+        const actionType = editingMatchId ? "updated" : "opened";
+        const infoDay = formatItalianDateLabel(normalizeIsoDate(date));
+        const realMatchMessage = `${actionType === "opened" ? "Nuova" : "Aggiornata"} ${formatTypeLabel(type)} aperta da Admin: ${infoDay.weekday} ${infoDay.dayMonth} alle ${time} • ${court} (${freeSpots} ${freeSpots === 1 ? "posto libero" : "posti liberi"}).`;
 
         state.matches[id] = {
           id,
@@ -2735,7 +2768,13 @@
           court,
           level,
           courtConfirmed: filled >= maxSlots ? Boolean(existing && existing.courtConfirmed) : false,
-          players
+          players,
+          lastBroadcast: {
+            id: `${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            action: actionType,
+            message: realMatchMessage,
+            timestamp: Date.now()
+          }
         };
 
         state.selectedDate = date;
@@ -2745,7 +2784,7 @@
         renderMatches();
         renderMyBookingsSection();
         renderAdminClosedCourtControls();
-        showToast(editingMatchId ? "Evento aggiornato." : "Nuovo evento creato.", "success");
+        showToast(realMatchMessage, "success");
       }
 
       function handleDeleteMatch(matchId) {
@@ -2963,52 +3002,19 @@
           const btn = document.getElementById("btnMyBookingsQuick");
           if (!panel) return;
           renderMyBookingsSection();
-          panel.classList.toggle("hidden");
-          const isOpen = !panel.classList.contains("hidden");
-          if (btn) btn.setAttribute("aria-pressed", isOpen ? "true" : "false");
-        });
-
-        document.getElementById("btnCloseMyBookingsPanel")?.addEventListener("click", () => {
-          document.getElementById("myBookingsPanel")?.classList.add("hidden");
-          document.getElementById("btnMyBookingsQuick")?.setAttribute("aria-pressed", "false");
-        });
-
-        document.getElementById("btnClearRememberedPlayer")?.addEventListener("click", () => {
-          saveRememberedPlayer("", "");
-          syncRememberedPlayerUi();
-          const fnEl = document.getElementById("playerFirstName");
-          const lnEl = document.getElementById("playerLastName");
-          if (fnEl) fnEl.value = "";
-          if (lnEl) lnEl.value = "";
-          fnEl?.focus();
-          renderMyBookingsSection();
-        });
-
-        document.getElementById("btnResetFilterEmpty")?.addEventListener("click", () => {
-          state.selectedFilter = "all";
-          onlyOpenSpotsFilter = false;
-          selectedTimeSlot = null;
-          syncFilterButtons();
-          renderMatches();
-        });
-
-        document.getElementById("btnForceRefreshApp")?.addEventListener("click", () => {
-          forceHardReloadLatestVersion();
-        });
-
-        document.getElementById("btnToggleAdmin")?.addEventListener("click", () => {
-          if (isAdmin) {
-            const panel = document.getElementById("adminPanel");
-            panel?.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else {
-            openPinModal();
+          const willOpen = panel.classList.contains("hidden");
+          panel.classList.toggle("hidden", !willOpen);
+          if (btn) btn.setAttribute("aria-pressed", willOpen ? "true" : "false");
+          if (willOpen) {
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         });
 
-        document.getElementById("btnLockAdmin")?.addEventListener("click", () => {
-          isAdmin = false;
-          updateAdminUi();
-          showToast("Sei uscito dall'Area Admin.", "info");
+        document.getElementById("btnCloseMyBookingsPanel")?.addEventListener("click", () => {
+          const panel = document.getElementById("myBookingsPanel");
+          const btn = document.getElementById("btnMyBookingsQuick");
+          if (panel) panel.classList.add("hidden");
+          if (btn) btn.setAttribute("aria-pressed", "false");
         });
 
         document.getElementById("btnChangePin")?.addEventListener("click", openChangePinModal);
