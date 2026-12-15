@@ -115,6 +115,49 @@
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(148, 163, 184, 0.2);
     }
+
+    .events-carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 1rem;
+      padding-bottom: 0.35rem;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(163, 230, 53, 0.45) rgba(15, 23, 42, 0.4);
+    }
+
+    .events-carousel-track::-webkit-scrollbar {
+      height: 7px;
+    }
+
+    .events-carousel-track::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 9999px;
+    }
+
+    .events-carousel-track::-webkit-scrollbar-thumb {
+      background: rgba(163, 230, 53, 0.45);
+      border-radius: 9999px;
+    }
+
+    .event-slide-item {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+
+    @media (min-width: 768px) {
+      .event-slide-item {
+        flex: 0 0 calc(50% - 0.5rem);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .event-slide-item {
+        flex: 0 0 calc(33.333333% - 0.67rem);
+      }
+    }
   </style>
 </head>
 <body>
@@ -288,8 +331,25 @@
       <div id="dayTabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
     </section>
 
-    <main>
-      <div id="matchesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+    <main class="space-y-3">
+      <div id="carouselToolbar" class="hidden glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-200">
+          <span id="carouselCategoryBadge" class="px-2.5 py-1 rounded-lg bg-lime-400/15 text-lime-300 border border-lime-400/30 font-extrabold"></span>
+          <span id="carouselCounterText" class="text-slate-300"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSlidePrev" type="button" aria-label="Evento precedente" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
+            ◀
+          </button>
+          <button id="btnSlideNext" type="button" aria-label="Evento successivo" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-lime-400 hover:text-slate-950 text-white border border-slate-700 font-black text-sm flex items-center justify-center transition cursor-pointer">
+            ▶
+          </button>
+        </div>
+      </div>
+
+      <div id="matchesGrid" class="events-carousel-track" role="region" aria-label="Sfoglia eventi aperti"></div>
+      <div id="carouselDots" class="hidden flex items-center justify-center gap-2 pt-1"></div>
+
       <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center space-y-2">
         <p class="text-lg font-bold text-white">Nessun evento in programma per questo giorno</p>
         <p class="text-sm text-slate-300">Seleziona un altro giorno della settimana o cambia categoria.</p>
@@ -642,6 +702,7 @@
       const EMAILJS_TEMPLATE_ID = "template_kax9jky";
 
       const STORAGE_KEY = "dripadel_state_v4";
+      const DEVICE_ID_KEY = "dripadel_device_id_v1";
       const DEFAULT_PIN = "1234";
       const RTDB_BASE_URL = "https://partite-dripadel-default-rtdb.europe-west1.firebasedatabase.app";
       const RTDB_NODE_PATH = "dripadel_v4";
@@ -651,6 +712,7 @@
         selectedDate: "",
         selectedFilter: "all",
         matches: {},
+        deviceBookings: {},
         chat: [],
         adminAlerts: [],
         updatedAt: 0
@@ -659,6 +721,9 @@
       let isAdmin = false;
       let pendingBookTarget = null;
       let editingMatchId = null;
+      let currentDeviceId = "";
+      // Memorizza i nomi normalizzati prenotati in questa sessione così il giocatore vede "Disdici" solo sul proprio posto
+      const sessionBookedNames = new Set();
       let lastEmailSyncStatus = `Pronto per invio a ${NOTIFICATION_EMAIL}`;
       let lastCloudSyncStatus = "Connessione al database in corso...";
       let rtdbEventSource = null;
@@ -668,6 +733,28 @@
       let hasPendingLocalChanges = false;
       let lastRemotePayloadJson = "";
       let deferredInstallPrompt = null;
+
+      let toastTimer = null;
+      function showToast(message, type = "info") {
+        const banner = document.getElementById("toastBanner");
+        const textEl = document.getElementById("toastMessage");
+        if (!banner || !textEl) return;
+
+        textEl.textContent = String(message || "");
+        banner.className =
+          "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold flex items-center justify-between gap-3 " +
+          (type === "success"
+            ? "bg-emerald-950/95 border-emerald-400/60 text-emerald-200"
+            : type === "error"
+              ? "bg-rose-950/95 border-rose-400/60 text-rose-200"
+              : "bg-slate-900/95 border-sky-400/60 text-sky-100");
+
+        banner.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          banner.classList.add("hidden");
+        }, 4200);
+      }
 
       function setupPwaInstallSupport() {
         try {
@@ -956,6 +1043,36 @@
         } catch (_) {}
       }
 
+      function loadState() {
+        const days = getNext7Days();
+        const seed = buildSeedState();
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = { ...seed, selectedDate: days[0], selectedFilter: "all" };
+            hasPendingLocalChanges = false;
+            return;
+          }
+
+          const parsed = JSON.parse(raw);
+          hasPendingLocalChanges = Boolean(parsed && parsed.hasPendingLocalChanges);
+          const normalized = normalizeRemoteState(parsed, days);
+
+          if (normalized) {
+            state = {
+              ...normalized,
+              selectedDate: days.includes(parsed.selectedDate) ? parsed.selectedDate : days[0],
+              selectedFilter: parsed.selectedFilter || "all"
+            };
+          } else {
+            state = { ...seed, selectedDate: days[0], selectedFilter: "all" };
+          }
+        } catch (_) {
+          state = { ...seed, selectedDate: days[0], selectedFilter: "all" };
+        }
+      }
+
       function saveState(syncToRemote = true) {
         state.updatedAt = Math.max(Date.now(), (state.updatedAt || 0) + 1);
         if (syncToRemote) {
@@ -996,6 +1113,25 @@
         const hasExplicitEmptyMatches = Boolean(parsed.matchesEmpty) || Object.prototype.hasOwnProperty.call(parsed, "matches");
         const resolvedMatches = hasExplicitEmptyMatches ? cleanMatches : seed.matches;
 
+        const cleanDeviceBookings = {};
+        if (parsed.deviceBookings && typeof parsed.deviceBookings === "object" && !Array.isArray(parsed.deviceBookings)) {
+          for (const [mId, devMap] of Object.entries(parsed.deviceBookings)) {
+            if (!resolvedMatches[mId] || !devMap || typeof devMap !== "object" || Array.isArray(devMap)) continue;
+            const inner = {};
+            for (const [devId, slotIdx] of Object.entries(devMap)) {
+              const sIdx = Number(slotIdx);
+              const maxS = getMaxSlots(resolvedMatches[mId].type);
+              const occ = String((resolvedMatches[mId].players && resolvedMatches[mId].players[sIdx]) || "").trim();
+              if (Number.isInteger(sIdx) && sIdx >= 0 && sIdx < maxS && occ) {
+                inner[String(devId)] = sIdx;
+              }
+            }
+            if (Object.keys(inner).length > 0) {
+              cleanDeviceBookings[mId] = inner;
+            }
+          }
+        }
+
         const resolvedChat = Array.isArray(parsed.chat)
           ? parsed.chat.filter(c => c && typeof c === "object").map((c, idx) => ({
               id: String(c.id || `c-rem-${idx}`),
@@ -1014,6 +1150,7 @@
           selectedDate: fallbackDays.includes(parsed.selectedDate) ? parsed.selectedDate : (state.selectedDate || fallbackDays[0]),
           selectedFilter: parsed.selectedFilter || state.selectedFilter || "all",
           matches: resolvedMatches,
+          deviceBookings: cleanDeviceBookings,
           chat: resolvedChat,
           adminAlerts: resolvedAlerts,
           updatedAt: Number(parsed.updatedAt || 0)
@@ -1036,6 +1173,7 @@
         const comparable = JSON.stringify({
           adminPin: normalized.adminPin,
           matches: normalized.matches,
+          deviceBookings: normalized.deviceBookings,
           chat: normalized.chat,
           adminAlerts: normalized.adminAlerts
         });
@@ -1050,6 +1188,7 @@
 
         state.adminPin = normalized.adminPin;
         state.matches = normalized.matches;
+        state.deviceBookings = normalized.deviceBookings;
         state.chat = normalized.chat;
         state.adminAlerts = normalized.adminAlerts;
         if (normalized.updatedAt) {
@@ -1085,6 +1224,7 @@
             adminPin: state.adminPin,
             matches: matchesCount > 0 ? state.matches : {},
             matchesEmpty: matchesCount === 0,
+            deviceBookings: state.deviceBookings || {},
             chat: state.chat,
             adminAlerts: state.adminAlerts,
             updatedAt: currentUpdatedAt
@@ -1092,6 +1232,7 @@
           const comparable = JSON.stringify({
             adminPin: payload.adminPin,
             matches: payload.matches,
+            deviceBookings: payload.deviceBookings,
             chat: payload.chat,
             adminAlerts: payload.adminAlerts
           });
@@ -1199,54 +1340,59 @@
         });
       }
 
-      function loadState() {
-        const days = getNext7Days();
-        const seed = buildSeedState();
+      function getOrCreateDeviceId() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            state = seed;
-            state.updatedAt = 0;
-            hasPendingLocalChanges = false;
-            persistLocalOnly();
-            return;
+          let existing = localStorage.getItem(DEVICE_ID_KEY);
+          if (!existing) {
+            existing = `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+            localStorage.setItem(DEVICE_ID_KEY, existing);
           }
-          const parsed = JSON.parse(raw);
-          hasPendingLocalChanges = Boolean(parsed.hasPendingLocalChanges);
-          const normalizedLocal = normalizeRemoteState(parsed, days);
-          if (normalizedLocal) {
-            state = normalizedLocal;
-          } else {
-            state = seed;
-          }
+          currentDeviceId = existing;
+          return existing;
         } catch (_) {
-          state = seed;
-          state.updatedAt = 0;
-          hasPendingLocalChanges = false;
+          if (!currentDeviceId) {
+            currentDeviceId = `dev-mem-${Math.random().toString(36).slice(2, 10)}`;
+          }
+          return currentDeviceId;
         }
       }
 
-      let toastTimer = null;
-      function showToast(message, variant = "info") {
-        const banner = document.getElementById("toastBanner");
-        const textEl = document.getElementById("toastMessage");
-        if (!banner || !textEl) return;
+      function getDeviceBookedSlotForMatch(matchId, deviceId = currentDeviceId) {
+        if (!matchId || !deviceId) return -1;
+        const match = state.matches[matchId];
+        if (!match) return -1;
+        const devMap = state.deviceBookings && state.deviceBookings[matchId];
+        if (!devMap || typeof devMap !== "object") return -1;
+        const slotIdx = Number(devMap[deviceId]);
+        const maxSlots = getMaxSlots(match.type);
+        if (!Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= maxSlots) return -1;
+        const occupant = String((match.players && match.players[slotIdx]) || "").trim();
+        if (!occupant) return -1;
+        return slotIdx;
+      }
 
-        textEl.textContent = message;
-        banner.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-sm font-semibold flex items-center justify-between gap-3 ";
-        if (variant === "error") {
-          banner.className += "bg-rose-950/95 border-rose-400/70 text-rose-100";
-        } else if (variant === "success") {
-          banner.className += "bg-emerald-950/95 border-emerald-400/70 text-emerald-100";
-        } else {
-          banner.className += "bg-slate-900/95 border-sky-400/60 text-slate-100";
+      function recordDeviceBooking(matchId, slotIndex, deviceId = currentDeviceId) {
+        if (!matchId || !deviceId) return;
+        if (!state.deviceBookings || typeof state.deviceBookings !== "object") {
+          state.deviceBookings = {};
         }
-        banner.classList.remove("hidden");
+        if (!state.deviceBookings[matchId] || typeof state.deviceBookings[matchId] !== "object") {
+          state.deviceBookings[matchId] = {};
+        }
+        state.deviceBookings[matchId][deviceId] = slotIndex;
+      }
 
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          banner.classList.add("hidden");
-        }, 5000);
+      function removeDeviceBookingForSlot(matchId, slotIndex) {
+        if (!matchId || !state.deviceBookings || !state.deviceBookings[matchId]) return;
+        const devMap = state.deviceBookings[matchId];
+        for (const [devId, bookedIdx] of Object.entries(devMap)) {
+          if (Number(bookedIdx) === Number(slotIndex)) {
+            delete devMap[devId];
+          }
+        }
+        if (Object.keys(devMap).length === 0) {
+          delete state.deviceBookings[matchId];
+        }
       }
 
       function findConflictingBooking(fullName, targetMatch, ignoreSlotIndex = -1) {
@@ -1417,32 +1563,109 @@
           return `
             <button
               type="button"
-              data-date="${iso}"
-              class="day-tab p-2.5 sm:p-3 rounded-2xl text-left transition border flex flex-col justify-between min-h-[72px] cursor-pointer ${
+              data-day="${iso}"
+              class="day-tab min-h-[58px] px-2.5 py-2 rounded-2xl border text-left transition flex flex-col justify-between cursor-pointer ${
                 isSelected
-                  ? "bg-lime-400 text-slate-950 border-lime-300 shadow-lg scale-[1.01]"
-                  : "bg-slate-900/75 hover:bg-slate-800/90 text-slate-100 border-slate-700/70"
+                  ? "bg-lime-400 text-slate-950 border-lime-300 shadow-lg"
+                  : "bg-slate-900/75 hover:bg-slate-800 text-slate-200 border-slate-700/80"
               }"
             >
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-extrabold uppercase tracking-wide ${isSelected ? "text-slate-950" : "text-lime-300"}">${escapeHtml(dayLabel)}</span>
-                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
-                  isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-slate-300"
+                <span class="text-xs font-extrabold">${escapeHtml(dayLabel)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-black ${
+                  isSelected ? "bg-slate-950/15 text-slate-950" : "bg-slate-800 text-lime-300"
                 }">${dayMatchesCount}</span>
               </div>
-              <span class="text-xs sm:text-sm font-bold mt-1 ${isSelected ? "text-slate-950" : "text-white"}">${escapeHtml(info.dayMonth)}</span>
+              <span class="text-[11px] font-semibold ${isSelected ? "text-slate-900" : "text-slate-400"}">${escapeHtml(info.dayMonth)}</span>
             </button>
           `;
         }).join("");
 
-        container.querySelectorAll("[data-date]").forEach(btn => {
+        container.querySelectorAll("[data-day]").forEach(btn => {
           btn.addEventListener("click", () => {
-            state.selectedDate = btn.getAttribute("data-date");
-            saveState(false);
+            state.selectedDate = btn.getAttribute("data-day") || days[0];
             renderDayTabs();
             renderMatches();
           });
         });
+      }
+
+      function updateCarouselControls() {
+        const grid = document.getElementById("matchesGrid");
+        const toolbar = document.getElementById("carouselToolbar");
+        const badge = document.getElementById("carouselCategoryBadge");
+        const counter = document.getElementById("carouselCounterText");
+        const dotsContainer = document.getElementById("carouselDots");
+        const prevBtn = document.getElementById("btnSlidePrev");
+        const nextBtn = document.getElementById("btnSlideNext");
+        if (!grid || !toolbar || !dotsContainer) return;
+
+        const slides = Array.from(grid.querySelectorAll(".event-slide-item"));
+        const total = slides.length;
+
+        if (total === 0) {
+          toolbar.classList.add("hidden");
+          dotsContainer.classList.add("hidden");
+          dotsContainer.innerHTML = "";
+          return;
+        }
+
+        const catLabel = state.selectedFilter === "all" ? "Tutti gli eventi" : formatTypeLabel(state.selectedFilter);
+        if (badge) badge.textContent = catLabel;
+
+        const firstSlide = slides[0];
+        const slideWidth = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : grid.clientWidth;
+        const activeIndex = slideWidth > 0
+          ? Math.min(total - 1, Math.max(0, Math.round(grid.scrollLeft / slideWidth)))
+          : 0;
+
+        if (counter) {
+          counter.textContent = total === 1
+            ? "1 evento disponibile"
+            : `Evento ${activeIndex + 1} di ${total} (sfoglia lateralmente)`;
+        }
+
+        if (total > 1) {
+          toolbar.classList.remove("hidden");
+          dotsContainer.classList.remove("hidden");
+          if (prevBtn) prevBtn.disabled = activeIndex <= 0;
+          if (nextBtn) nextBtn.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 4;
+
+          dotsContainer.innerHTML = slides.map((_, idx) => `
+            <button
+              type="button"
+              data-slide-to="${idx}"
+              aria-label="Vai all'evento ${idx + 1}"
+              class="h-2.5 rounded-full transition-all cursor-pointer ${
+                idx === activeIndex
+                  ? "w-7 bg-lime-400"
+                  : "w-2.5 bg-slate-600 hover:bg-slate-400"
+              }"
+            ></button>
+          `).join("");
+
+          dotsContainer.querySelectorAll("[data-slide-to]").forEach(dot => {
+            dot.addEventListener("click", () => {
+              const idx = Number(dot.getAttribute("data-slide-to"));
+              const targetSlide = slides[idx];
+              if (targetSlide) {
+                grid.scrollTo({ left: targetSlide.offsetLeft, behavior: "smooth" });
+              }
+            });
+          });
+        } else {
+          toolbar.classList.add("hidden");
+          dotsContainer.classList.add("hidden");
+          dotsContainer.innerHTML = "";
+        }
+      }
+
+      function scrollCarouselBy(direction) {
+        const grid = document.getElementById("matchesGrid");
+        if (!grid) return;
+        const firstSlide = grid.querySelector(".event-slide-item");
+        const step = firstSlide ? firstSlide.getBoundingClientRect().width + 16 : grid.clientWidth;
+        grid.scrollBy({ left: direction * step, behavior: "smooth" });
       }
 
       function renderMatches() {
@@ -1458,42 +1681,69 @@
         if (!list.length) {
           grid.innerHTML = "";
           emptyState.classList.remove("hidden");
+          updateCarouselControls();
           return;
         }
 
         emptyState.classList.add("hidden");
+        grid.scrollLeft = 0;
 
         grid.innerHTML = list.map(match => {
-          const maxSlots = getMaxSlots(match.type);
-          const players = Array.from({ length: maxSlots }, (_, i) => (match.players && match.players[i]) ? String(match.players[i]) : "");
+          const type = match.type || "partita";
+          const maxSlots = getMaxSlots(type);
+          const rawPlayers = Array.isArray(match.players) ? match.players : [];
+          const players = Array.from({ length: maxSlots }, (_, i) => String(rawPlayers[i] || ""));
           const filled = players.filter(p => p.trim() !== "").length;
           const isFull = filled >= maxSlots;
-          const isCourtConfirmed = Boolean(isFull && match.courtConfirmed);
+          const isCourtConfirmed = isFull && Boolean(match.courtConfirmed);
           const lockedBy8h = !isAdmin && canCancelWithin8Hours(match);
 
-          const badgeColor = match.type === "quadrangolare"
-            ? "bg-amber-400/20 text-amber-300 border-amber-400/30"
-            : match.type === "lezione"
-              ? "bg-purple-400/20 text-purple-300 border-purple-400/30"
-              : match.type === "lezione_partita"
-                ? "bg-sky-400/20 text-sky-300 border-sky-400/30"
-                : "bg-lime-400/20 text-lime-300 border-lime-400/30";
+          const badgeColor = type === "quadrangolare"
+            ? "bg-amber-400/15 text-amber-300 border-amber-400/40"
+            : type === "lezione"
+              ? "bg-sky-400/15 text-sky-300 border-sky-400/40"
+              : type === "lezione_partita"
+                ? "bg-purple-400/15 text-purple-300 border-purple-400/40"
+                : "bg-lime-400/15 text-lime-300 border-lime-400/40";
 
-          const slotsHtml = players.map((player, idx) => {
-            const occupied = player.trim() !== "";
-            if (occupied) {
+          const slotsHtml = players.map((playerName, idx) => {
+            const trimmed = playerName.trim();
+            const isMaestroSlot = type === "lezione_partita" && idx === 0 && /^maestro\b/i.test(trimmed);
+
+            if (trimmed) {
+              // Un utente normale può disdire solo la propria postazione prenotata da questo dispositivo e solo se mancano più di 8 ore
+              const deviceSlot = getDeviceBookedSlotForMatch(match.id);
+              const isOwnSlot = deviceSlot === idx || sessionBookedNames.has(normalizeName(trimmed));
+              const canCancel = isAdmin || (!lockedBy8h && !isMaestroSlot && isOwnSlot);
               return `
-                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700/80">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-5 h-5 rounded-full bg-lime-400/20 text-lime-300 text-[11px] font-extrabold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
-                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(player)}</span>
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80">
+                  <div class="min-w-0 flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center flex-shrink-0 ${
+                      isMaestroSlot ? "bg-sky-400 text-slate-950" : "bg-lime-400/20 text-lime-300 border border-lime-400/40"
+                    }">${idx + 1}</span>
+                    <span class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(trimmed)}</span>
                   </div>
                   ${
-                    lockedBy8h
-                      ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-slate-700/80 text-slate-400 flex-shrink-0" title="Disdetta bloccata entro 8 ore">Bloccato &lt;8h</span>`
-                      : `<button type="button" data-cancel-match="${match.id}" data-cancel-slot="${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 transition flex-shrink-0 cursor-pointer">
+                    canCancel
+                      ? `<button
+                          type="button"
+                          data-cancel-match="${match.id}"
+                          data-cancel-slot="${idx}"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 transition cursor-pointer flex-shrink-0"
+                        >
                           Disdici
                         </button>`
+                      : (!isAdmin && lockedBy8h && !isMaestroSlot && isOwnSlot
+                          ? `<button
+                              type="button"
+                              data-cancel-match="${match.id}"
+                              data-cancel-slot="${idx}"
+                              data-locked-8h="1"
+                              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/40 transition cursor-pointer flex-shrink-0"
+                            >
+                              Disdici
+                            </button>`
+                          : `<span class="text-[11px] font-semibold text-slate-400 flex-shrink-0">${isMaestroSlot ? "Maestro" : (lockedBy8h ? "Entro 8h" : "Occupato")}</span>`)
                   }
                 </div>
               `;
@@ -1504,19 +1754,19 @@
                 type="button"
                 data-book-match="${match.id}"
                 data-book-slot="${idx}"
-                class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/60 hover:bg-lime-400/15 border border-dashed border-slate-600 hover:border-lime-400 text-left transition group cursor-pointer"
+                class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/45 hover:bg-lime-400/15 border border-dashed border-slate-700 hover:border-lime-400/60 text-left transition cursor-pointer group"
               >
                 <div class="flex items-center gap-2">
-                  <span class="w-5 h-5 rounded-full bg-slate-800 group-hover:bg-lime-400 group-hover:text-slate-950 text-slate-300 text-[11px] font-extrabold flex items-center justify-center transition">${idx + 1}</span>
-                  <span class="text-xs sm:text-sm font-semibold text-slate-300 group-hover:text-lime-300 transition">Posto libero — Segnati</span>
+                  <span class="w-5 h-5 rounded-full text-[11px] font-black bg-slate-800 group-hover:bg-lime-400 group-hover:text-slate-950 text-slate-400 flex items-center justify-center transition">${idx + 1}</span>
+                  <span class="text-xs sm:text-sm font-semibold text-slate-400 group-hover:text-lime-300">Posto libero</span>
                 </div>
-                <span class="text-xs font-extrabold text-lime-400">+</span>
+                <span class="text-[11px] font-extrabold text-lime-300 opacity-90 group-hover:opacity-100">+ Prenota</span>
               </button>
             `;
           }).join("");
 
           return `
-            <article class="glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
+            <article class="event-slide-item glass-card rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -1593,89 +1843,129 @@
             handleDeleteMatch(btn.getAttribute("data-delete-match"));
           });
         });
+
+        updateCarouselControls();
       }
 
       function openBookModal(matchId, slotIndex) {
         const match = state.matches[matchId];
         if (!match) return;
+        const maxSlots = getMaxSlots(match.type);
+        if (slotIndex < 0 || slotIndex >= maxSlots) return;
+        if (match.players[slotIndex]) {
+          showToast("Questo posto è già occupato.", "error");
+          return;
+        }
+        const devId = getOrCreateDeviceId();
+        if (!isAdmin) {
+          const existingDeviceSlot = getDeviceBookedSlotForMatch(matchId, devId);
+          if (existingDeviceSlot !== -1 && existingDeviceSlot !== slotIndex) {
+            showToast("Errore: non è possibile prenotare un secondo posto sullo stesso evento con questo dispositivo.", "error");
+            return;
+          }
+        }
+
         pendingBookTarget = { matchId, slotIndex };
+        const titleEl = document.getElementById("bookModalTitle");
+        const subEl = document.getElementById("bookModalSubtitle");
+        const errEl = document.getElementById("bookModalError");
+        const fnEl = document.getElementById("playerFirstName");
+        const lnEl = document.getElementById("playerLastName");
+
+        if (titleEl) titleEl.textContent = `${formatTypeLabel(match.type)} • ${match.time}`;
+        if (subEl) subEl.textContent = `${match.court} • Posto ${slotIndex + 1} di ${maxSlots} • ${match.date}`;
+        if (errEl) {
+          errEl.textContent = "";
+          errEl.classList.add("hidden");
+        }
+        if (fnEl) fnEl.value = "";
+        if (lnEl) lnEl.value = "";
 
         const modal = document.getElementById("bookModal");
-        const title = document.getElementById("bookModalTitle");
-        const subtitle = document.getElementById("bookModalSubtitle");
-        const errBox = document.getElementById("bookModalError");
-        const firstInput = document.getElementById("playerFirstName");
-        const lastInput = document.getElementById("playerLastName");
-
-        if (title) title.textContent = `${formatTypeLabel(match.type)} • ${match.time}`;
-        if (subtitle) subtitle.textContent = `${match.date} • ${match.court} • Posto #${slotIndex + 1}`;
-        if (errBox) {
-          errBox.textContent = "";
-          errBox.classList.add("hidden");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
         }
-        if (firstInput) firstInput.value = "";
-        if (lastInput) lastInput.value = "";
-
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        setTimeout(() => firstInput && firstInput.focus(), 40);
+        fnEl?.focus();
       }
 
       function closeBookModal() {
-        const modal = document.getElementById("bookModal");
         pendingBookTarget = null;
+        const modal = document.getElementById("bookModal");
         if (modal) {
           modal.classList.add("hidden");
           modal.classList.remove("flex");
         }
       }
 
-      function showBookModalError(msg) {
-        const errBox = document.getElementById("bookModalError");
-        if (errBox) {
-          errBox.textContent = msg;
-          errBox.classList.remove("hidden");
-        }
-        showToast(msg, "error");
-      }
-
-      function handleBookSubmit(e) {
+      async function handleBookSubmit(e) {
         e.preventDefault();
         if (!pendingBookTarget) return;
 
         const firstName = String(document.getElementById("playerFirstName")?.value || "").trim().replace(/\s+/g, " ");
         const lastName = String(document.getElementById("playerLastName")?.value || "").trim().replace(/\s+/g, " ");
+        const errEl = document.getElementById("bookModalError");
 
         if (!firstName || !lastName) {
-          showBookModalError("Inserisci sia Nome che Cognome (entrambi i campi sono obbligatori).");
+          if (errEl) {
+            errEl.textContent = "Nome e Cognome sono obbligatori per prenotare un posto.";
+            errEl.classList.remove("hidden");
+          }
           return;
         }
 
         const fullName = `${firstName} ${lastName}`;
         const match = state.matches[pendingBookTarget.matchId];
-        if (!match) return;
-
-        const maxSlots = getMaxSlots(match.type);
-        if (!Array.isArray(match.players)) match.players = [];
-        while (match.players.length < maxSlots) match.players.push("");
-        match.players.length = maxSlots;
-
-        if (match.players[pendingBookTarget.slotIndex]) {
-          showBookModalError("Questo posto è già stato occupato.");
+        if (!match) {
+          closeBookModal();
           return;
         }
 
+        const maxSlots = getMaxSlots(match.type);
+        const slotIndex = pendingBookTarget.slotIndex;
+        if (!Array.isArray(match.players) || match.players.length !== maxSlots) {
+          match.players = Array.from({ length: maxSlots }, (_, i) => String((match.players && match.players[i]) || ""));
+        }
+
+        if (match.players[slotIndex]) {
+          if (errEl) {
+            errEl.textContent = "Questo posto è appena stato occupato da un altro giocatore.";
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+
+        const devId = getOrCreateDeviceId();
         if (!isAdmin) {
-          const conflict = findConflictingBooking(fullName, match, pendingBookTarget.slotIndex);
-          if (conflict) {
-            showBookModalError(`Errore: ${fullName} — ${conflict.reason}`);
+          const existingDeviceSlot = getDeviceBookedSlotForMatch(match.id, devId);
+          if (existingDeviceSlot !== -1 && existingDeviceSlot !== slotIndex) {
+            if (errEl) {
+              errEl.textContent = "Errore: non è possibile prenotare un secondo posto sullo stesso evento. È consentito un solo posto per evento per ciascun dispositivo.";
+              errEl.classList.remove("hidden");
+            }
             return;
           }
         }
 
-        match.players[pendingBookTarget.slotIndex] = fullName;
+        const conflict = findConflictingBooking(fullName, match, slotIndex);
+        if (conflict) {
+          if (errEl) {
+            errEl.textContent = conflict.sameMatch
+              ? "Errore: non è possibile prenotare un secondo posto sullo stesso evento."
+              : conflict.reason;
+            errEl.classList.remove("hidden");
+          }
+          return;
+        }
+
+        match.players[slotIndex] = fullName;
+        if (!isAdmin) {
+          recordDeviceBooking(match.id, slotIndex, devId);
+        }
+        sessionBookedNames.add(normalizeName(fullName));
         const filledCount = match.players.filter(p => String(p || "").trim() !== "").length;
-        if (filledCount < maxSlots) {
+        const nowClosed = filledCount >= maxSlots;
+        if (!nowClosed) {
           match.courtConfirmed = false;
         }
 
@@ -1684,178 +1974,92 @@
         renderDayTabs();
         renderMatches();
         renderAdminClosedCourtControls();
+        showToast(`Posto ${slotIndex + 1} prenotato per ${fullName}!`, "success");
 
-        if (filledCount >= maxSlots) {
-          sendClosedCourtEmail(match, fullName, filledCount, maxSlots);
-        } else {
-          showToast(`Prenotazione confermata per ${fullName}!`, "success");
+        if (nowClosed) {
+          await sendClosedCourtEmail(match, fullName, filledCount, maxSlots);
         }
       }
 
       function handleCancelSlot(matchId, slotIndex) {
         const match = state.matches[matchId];
-        if (!match || !Array.isArray(match.players)) return;
-        const player = match.players[slotIndex] || "";
-        if (!player.trim()) return;
+        if (!match) return;
+        const maxSlots = getMaxSlots(match.type);
+        const occupant = String((match.players && match.players[slotIndex]) || "").trim();
+        if (!occupant) return;
 
         if (!isAdmin && canCancelWithin8Hours(match)) {
-          showToast("Disdetta bloccata entro 8 ore dall'evento. Contatta il Centro Sportivo.", "error");
+          showToast("Per disdire entro le 8 ore dall'inizio dell'evento è necessario contattare il circolo (342 188 1563).", "error");
+          return;
+        }
+
+        if (!isAdmin && !sessionBookedNames.has(normalizeName(occupant))) {
+          showToast("Puoi disdire solo una postazione prenotata da te.", "error");
           return;
         }
 
         match.players[slotIndex] = "";
+        removeDeviceBookingForSlot(match.id, slotIndex);
         match.courtConfirmed = false;
         saveState();
         renderDayTabs();
         renderMatches();
         renderAdminClosedCourtControls();
-        showToast(`Posto liberato (${player}).`, "success");
-      }
-
-      function confirmClosedMatchCourt(matchId) {
-        const match = state.matches[matchId];
-        if (!match || !isMatchClosed(match)) return;
-        match.courtConfirmed = true;
-        saveState();
-        renderMatches();
-        renderAdminClosedCourtControls();
-        showToast(`Evento chiuso e campo confermato (${match.court} • ${match.date} ${match.time}).`, "success");
-      }
-
-      function renderAdminClosedCourtControls() {
-        const container = document.getElementById("adminClosedCourtSection");
-        if (!container) return;
-
-        const closedMatches = Object.values(state.matches)
-          .filter(m => isMatchClosed(m))
-          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
-
-        if (!closedMatches.length) {
-          container.innerHTML = "";
-          return;
-        }
-
-        container.innerHTML = closedMatches.map(match => {
-          const maxSlots = getMaxSlots(match.type);
-          const isConfirmed = Boolean(match.courtConfirmed);
-          return `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-3.5 border ${
-              isConfirmed
-                ? "bg-emerald-950/50 border-emerald-400/40"
-                : "bg-amber-950/60 border-amber-400/50"
-            }">
-              <div class="space-y-0.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${
-                    isConfirmed
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
-                      : "bg-rose-500 text-white"
-                  }">
-                    ${isConfirmed ? "Campo Confermato" : "Evento Chiuso • Posti Completi"}
-                  </span>
-                  <span class="text-xs font-extrabold text-white">${escapeHtml(match.date)} • ${escapeHtml(match.time)}</span>
-                  <span class="text-xs font-bold text-sky-300">${escapeHtml(match.court)} (${escapeHtml(formatTypeLabel(match.type))} ${maxSlots}/${maxSlots})</span>
-                </div>
-                <p class="text-xs ${isConfirmed ? "text-emerald-200 font-semibold" : "text-amber-200 font-bold"}">
-                  ${
-                    isConfirmed
-                      ? "Confermato: l'evento è chiuso, il campo è stato prenotato e la parte utente mostra Campo Confermato."
-                      : "Ricordati di prenotare il campo: tutti i posti sono completi. Conferma appena hai prenotato il campo."
-                  }
-                </p>
-              </div>
-              <div class="flex-shrink-0">
-                ${
-                  isConfirmed
-                    ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">
-                        ✅ Evento Chiuso &amp; Campo Prenotato
-                      </span>`
-                    : `<button type="button" data-confirm-court="${match.id}" class="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-extrabold bg-lime-400 hover:bg-lime-300 text-slate-950 shadow-lg transition cursor-pointer">
-                        Conferma Evento Chiuso &amp; Campo Prenotato
-                      </button>`
-                }
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        container.querySelectorAll("[data-confirm-court]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            confirmClosedMatchCourt(btn.getAttribute("data-confirm-court"));
-          });
-        });
+        showToast(`Posto ${slotIndex + 1} liberato (${occupant}).`, "info");
       }
 
       function syncMaestroSelectVisibility() {
         const typeEl = document.getElementById("matchType");
-        const box = document.getElementById("maestroSelectBox");
-        if (!typeEl || !box) return;
-        if (typeEl.value === "lezione_partita") {
-          box.classList.remove("hidden");
-        } else {
-          box.classList.add("hidden");
-        }
-      }
-
-      function applyMaestroSelectionToPlayers(playersArray, maestroName) {
-        if (!maestroName) return playersArray;
-        const label = `Maestro ${maestroName}`;
-        const copy = Array.isArray(playersArray) ? [...playersArray] : [];
-        while (copy.length < 4) copy.push("");
-        copy.length = 4;
-        for (let i = 0; i < copy.length; i++) {
-          if (copy[i] === "Maestro Alessandro" || copy[i] === "Maestro Fabrizio") {
-            copy[i] = "";
-          }
-        }
-        copy[0] = label;
-        return copy;
+        const boxEl = document.getElementById("maestroSelectBox");
+        if (!typeEl || !boxEl) return;
+        boxEl.classList.toggle("hidden", typeEl.value !== "lezione_partita");
       }
 
       function openMatchModal(matchId = null) {
         editingMatchId = matchId;
-        const modal = document.getElementById("matchModal");
-        const title = document.getElementById("matchModalTitle");
-        const dateInput = document.getElementById("matchDate");
-        const timeInput = document.getElementById("matchTime");
-        const typeInput = document.getElementById("matchType");
-        const courtInput = document.getElementById("matchCourt");
-        const levelInput = document.getElementById("matchLevel");
-        const maestroSelect = document.getElementById("maestroSelect");
+        const titleEl = document.getElementById("matchModalTitle");
+        const dateEl = document.getElementById("matchDate");
+        const timeEl = document.getElementById("matchTime");
+        const typeEl = document.getElementById("matchType");
+        const courtEl = document.getElementById("matchCourt");
+        const maestroEl = document.getElementById("maestroSelect");
+        const levelEl = document.getElementById("matchLevel");
 
         if (matchId && state.matches[matchId]) {
           const m = state.matches[matchId];
-          title.textContent = "Modifica Evento";
-          dateInput.value = m.date || state.selectedDate;
-          timeInput.value = m.time || "19:00";
-          typeInput.value = m.type || "partita";
-          courtInput.value = m.court || "Campo 1";
-          levelInput.value = m.level || "";
-          if (m.type === "lezione_partita" && Array.isArray(m.players)) {
-            if (m.players[0] === "Maestro Alessandro") maestroSelect.value = "Alessandro";
-            else if (m.players[0] === "Maestro Fabrizio") maestroSelect.value = "Fabrizio";
-            else maestroSelect.value = "";
-          } else {
-            maestroSelect.value = "";
+          if (titleEl) titleEl.textContent = "Modifica Evento";
+          if (dateEl) dateEl.value = m.date || state.selectedDate;
+          if (timeEl) timeEl.value = m.time || "19:00";
+          if (typeEl) typeEl.value = m.type || "partita";
+          if (courtEl) courtEl.value = m.court || "Campo 1";
+          if (levelEl) levelEl.value = m.level || "";
+          const firstSlot = String((m.players && m.players[0]) || "");
+          if (maestroEl) {
+            if (firstSlot.toLowerCase().includes("fabrizio")) maestroEl.value = "Fabrizio";
+            else if (firstSlot.toLowerCase().includes("alessandro")) maestroEl.value = "Alessandro";
+            else maestroEl.value = "";
           }
         } else {
-          title.textContent = "Nuovo Evento";
-          dateInput.value = state.selectedDate || getNext7Days()[0];
-          timeInput.value = "19:00";
-          typeInput.value = "partita";
-          courtInput.value = "Campo 1";
-          levelInput.value = "";
-          maestroSelect.value = "";
+          if (titleEl) titleEl.textContent = "Nuovo Evento";
+          if (dateEl) dateEl.value = state.selectedDate || getNext7Days()[0];
+          if (timeEl) timeEl.value = "19:00";
+          if (typeEl) typeEl.value = "partita";
+          if (courtEl) courtEl.value = "Campo 1";
+          if (maestroEl) maestroEl.value = "";
+          if (levelEl) levelEl.value = "";
         }
 
         syncMaestroSelectVisibility();
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
+        const modal = document.getElementById("matchModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
       }
 
       function closeMatchModal() {
-        const modal = document.getElementById("matchModal");
         editingMatchId = null;
+        const modal = document.getElementById("matchModal");
         if (modal) {
           modal.classList.add("hidden");
           modal.classList.remove("flex");
@@ -1864,54 +2068,61 @@
 
       function handleMatchFormSubmit(e) {
         e.preventDefault();
-        const dateVal = document.getElementById("matchDate").value;
-        const timeVal = document.getElementById("matchTime").value;
-        const typeVal = document.getElementById("matchType").value;
-        const courtVal = document.getElementById("matchCourt").value;
-        const levelVal = document.getElementById("matchLevel").value.trim();
-        const maestroVal = document.getElementById("maestroSelect").value;
+        const date = String(document.getElementById("matchDate")?.value || "").trim();
+        const time = String(document.getElementById("matchTime")?.value || "").trim();
+        const type = String(document.getElementById("matchType")?.value || "partita").trim();
+        const court = String(document.getElementById("matchCourt")?.value || "Campo 1").trim();
+        const maestro = String(document.getElementById("maestroSelect")?.value || "").trim();
+        const level = String(document.getElementById("matchLevel")?.value || "").trim() || formatTypeLabel(type);
 
-        const maxSlots = getMaxSlots(typeVal);
-        let players = [];
-
-        if (editingMatchId && state.matches[editingMatchId]) {
-          const existing = state.matches[editingMatchId];
-          players = Array.from({ length: maxSlots }, (_, i) => (existing.players && existing.players[i]) ? existing.players[i] : "");
-        } else {
-          players = Array.from({ length: maxSlots }, () => "");
+        if (!date || !time) {
+          showToast("Inserisci data e orario dell'evento.", "error");
+          return;
         }
 
-        if (typeVal === "lezione_partita" && maestroVal) {
-          players = applyMaestroSelectionToPlayers(players, maestroVal);
+        const maxSlots = getMaxSlots(type);
+        let players = Array.from({ length: maxSlots }, () => "");
+
+        if (editingMatchId && state.matches[editingMatchId]) {
+          const prev = state.matches[editingMatchId].players || [];
+          players = Array.from({ length: maxSlots }, (_, i) => String(prev[i] || ""));
+        }
+
+        if (type === "lezione_partita") {
+          const chosenMaestro = maestro || "Alessandro";
+          players[0] = `Maestro ${chosenMaestro}`;
         }
 
         const id = editingMatchId || `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-        const prevConfirmed = editingMatchId && state.matches[editingMatchId] ? Boolean(state.matches[editingMatchId].courtConfirmed) : false;
+        const existing = editingMatchId && state.matches[editingMatchId] ? state.matches[editingMatchId] : null;
         const filled = players.filter(p => String(p || "").trim() !== "").length;
 
         state.matches[id] = {
           id,
-          date: dateVal,
-          time: timeVal,
-          type: typeVal,
-          court: courtVal,
-          level: levelVal || formatTypeLabel(typeVal),
-          courtConfirmed: filled >= maxSlots ? prevConfirmed : false,
+          date,
+          time,
+          type,
+          court,
+          level,
+          courtConfirmed: filled >= maxSlots ? Boolean(existing && existing.courtConfirmed) : false,
           players
         };
 
-        state.selectedDate = dateVal;
+        state.selectedDate = date;
         saveState();
         closeMatchModal();
         renderDayTabs();
         renderMatches();
         renderAdminClosedCourtControls();
-        showToast(editingMatchId ? "Evento aggiornato e sincronizzato!" : "Nuovo evento creato e sincronizzato!", "success");
+        showToast(editingMatchId ? "Evento aggiornato." : "Nuovo evento creato.", "success");
       }
 
       function handleDeleteMatch(matchId) {
         if (!state.matches[matchId]) return;
         delete state.matches[matchId];
+        if (state.deviceBookings && state.deviceBookings[matchId]) {
+          delete state.deviceBookings[matchId];
+        }
         saveState();
         renderDayTabs();
         renderMatches();
@@ -1919,32 +2130,20 @@
         showToast("Evento eliminato e sincronizzato.", "info");
       }
 
-      function updateAdminUi() {
-        const panel = document.getElementById("adminPanel");
-        const btnLabel = document.getElementById("adminBtnLabel");
-        const btnIcon = document.getElementById("adminBtnIcon");
-        if (panel) panel.classList.toggle("hidden", !isAdmin);
-        if (btnLabel) btnLabel.textContent = isAdmin ? "Admin Attivo" : "Area Admin";
-        if (btnIcon) btnIcon.textContent = isAdmin ? "🔓" : "🔒";
-        updateEmailSyncBadge();
-        renderMatches();
-        renderChat();
-        renderAdminClosedCourtControls();
-        renderAdminAlerts();
-      }
-
       function openPinModal() {
-        const modal = document.getElementById("pinModal");
         const input = document.getElementById("pinInput");
         const err = document.getElementById("pinModalError");
+        if (input) input.value = "";
         if (err) {
           err.textContent = "";
           err.classList.add("hidden");
         }
-        if (input) input.value = "";
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        setTimeout(() => input && input.focus(), 40);
+        const modal = document.getElementById("pinModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+        input?.focus();
       }
 
       function closePinModal() {
@@ -1956,12 +2155,14 @@
       }
 
       function openChangePinModal() {
-        const modal = document.getElementById("changePinModal");
         const input = document.getElementById("newPinInput");
         if (input) input.value = "";
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        setTimeout(() => input && input.focus(), 40);
+        const modal = document.getElementById("changePinModal");
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+        input?.focus();
       }
 
       function closeChangePinModal() {
@@ -1988,27 +2189,87 @@
         }
       }
 
-      function renderAdminAlerts() {
-        const list = document.getElementById("adminAlertsList");
-        if (!list) return;
-        if (!state.adminAlerts.length) {
-          list.innerHTML = `<p class="text-xs text-slate-400">Nessun avviso di chiusura registrato finora.</p>`;
+      function updateAdminUi() {
+        const panel = document.getElementById("adminPanel");
+        const icon = document.getElementById("adminBtnIcon");
+        const label = document.getElementById("adminBtnLabel");
+
+        if (panel) panel.classList.toggle("hidden", !isAdmin);
+        if (icon) icon.textContent = isAdmin ? "🔓" : "🔒";
+        if (label) label.textContent = isAdmin ? "Admin Attivo" : "Area Admin";
+
+        renderMatches();
+        renderAdminClosedCourtControls();
+        renderAdminAlerts();
+      }
+
+      function renderAdminClosedCourtControls() {
+        const container = document.getElementById("adminClosedCourtSection");
+        if (!container) return;
+
+        const closedMatches = Object.values(state.matches)
+          .filter(m => isMatchClosed(m))
+          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        if (!closedMatches.length) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Nessun evento al completo da confermare al momento.</p>`;
           return;
         }
-        list.innerHTML = state.adminAlerts.map(al => `
-          <div class="rounded-xl p-3 bg-slate-950/70 border border-slate-800 text-xs space-y-1">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-extrabold text-sky-300">${escapeHtml(al.subject)}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
-                al.sentViaEmailJs
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
-                  : "bg-amber-500/20 text-amber-200 border border-amber-400/30"
-              }">
-                ${al.sentViaEmailJs ? "Inviata via EmailJS" : `Solo locale (${escapeHtml(al.errorDetail || "verifica EmailJS")})`}
-              </span>
-              <span class="text-[11px] text-slate-400">${escapeHtml(al.timestamp)}</span>
+
+        container.innerHTML = closedMatches.map(m => {
+          const maxSlots = getMaxSlots(m.type);
+          const roster = (m.players || []).slice(0, maxSlots).filter(Boolean).join(", ");
+          return `
+            <div class="rounded-xl p-3 bg-slate-950/70 border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="text-xs space-y-0.5">
+                <p class="font-extrabold text-white">${escapeHtml(formatTypeLabel(m.type))} • ${escapeHtml(m.date)} alle ${escapeHtml(m.time)} • <span class="text-sky-300">${escapeHtml(m.court)}</span></p>
+                <p class="text-slate-300">Giocatori (${maxSlots}/${maxSlots}): ${escapeHtml(roster)}</p>
+              </div>
+              <button
+                type="button"
+                data-confirm-court="${m.id}"
+                class="min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex-shrink-0 ${
+                  m.courtConfirmed
+                    ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/40"
+                    : "bg-lime-400 hover:bg-lime-300 text-slate-950"
+                }"
+              >
+                ${m.courtConfirmed ? "✅ Campo Confermato (Annulla)" : "Conferma Campo"}
+              </button>
             </div>
-            <p class="text-slate-300 whitespace-pre-line">${escapeHtml(al.message)}</p>
+          `;
+        }).join("");
+
+        container.querySelectorAll("[data-confirm-court]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-confirm-court");
+            const m = state.matches[id];
+            if (!m) return;
+            m.courtConfirmed = !m.courtConfirmed;
+            saveState();
+            renderMatches();
+            renderAdminClosedCourtControls();
+            showToast(m.courtConfirmed ? `Campo confermato per ${m.date} ${m.time}.` : "Conferma campo rimossa.", "success");
+          });
+        });
+      }
+
+      function renderAdminAlerts() {
+        const listEl = document.getElementById("adminAlertsList");
+        if (!listEl) return;
+
+        if (!Array.isArray(state.adminAlerts) || !state.adminAlerts.length) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400">Nessun avviso di chiusura campo registrato.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = state.adminAlerts.map(al => `
+          <div class="rounded-xl p-2.5 bg-slate-950/70 border ${al.sentViaEmailJs ? "border-emerald-500/30" : "border-amber-500/30"} text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold ${al.sentViaEmailJs ? "text-emerald-300" : "text-amber-300"}">${escapeHtml(al.subject || "Avviso Chiusura")}</span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(al.timestamp || "")}</span>
+            </div>
+            <p class="text-slate-300 whitespace-pre-line">${escapeHtml(al.message || "")}</p>
           </div>
         `).join("");
       }
@@ -2016,35 +2277,23 @@
       function renderChat() {
         const container = document.getElementById("chatMessages");
         if (!container) return;
-        if (!state.chat.length) {
-          container.innerHTML = `<p class="text-xs text-slate-400">Nessun messaggio in bacheca. Scrivi il primo!</p>`;
+
+        if (!Array.isArray(state.chat) || !state.chat.length) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Nessun messaggio in bacheca. Scrivi il primo messaggio qui sotto!</p>`;
           return;
         }
+
         container.innerHTML = state.chat.map(msg => `
-          <div class="rounded-2xl p-3 bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-3">
+          <div class="rounded-2xl px-3.5 py-2.5 bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold text-lime-300">${escapeHtml(msg.author)}</span>
-                <span class="text-[11px] text-slate-500">${escapeHtml(msg.time)}</span>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-100 mt-0.5 break-words">${escapeHtml(msg.text)}</p>
+              <p class="text-xs font-extrabold text-lime-300">${escapeHtml(msg.author || "Socio DRIPADEL")}</p>
+              <p class="text-sm text-slate-100 break-words mt-0.5">${escapeHtml(msg.text || "")}</p>
             </div>
-            ${
-              isAdmin
-                ? `<button type="button" data-del-chat="${msg.id}" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/30 flex-shrink-0 cursor-pointer">Elimina</button>`
-                : ""
-            }
+            <span class="text-[11px] text-slate-400 flex-shrink-0">${escapeHtml(msg.time || "")}</span>
           </div>
         `).join("");
 
-        container.querySelectorAll("[data-del-chat]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-del-chat");
-            state.chat = state.chat.filter(m => m.id !== id);
-            saveState();
-            renderChat();
-          });
-        });
+        container.scrollTop = container.scrollHeight;
       }
 
       function bindEvents() {
@@ -2055,7 +2304,6 @@
         document.querySelectorAll(".filter-btn").forEach(btn => {
           btn.addEventListener("click", () => {
             state.selectedFilter = btn.getAttribute("data-filter") || "all";
-            saveState(false);
             syncFilterButtons();
             renderMatches();
           });
@@ -2063,7 +2311,9 @@
 
         document.getElementById("btnToggleAdmin")?.addEventListener("click", () => {
           if (isAdmin) {
-            document.getElementById("adminPanel")?.classList.toggle("hidden");
+            isAdmin = false;
+            updateAdminUi();
+            showToast("Area Admin bloccata.", "info");
           } else {
             openPinModal();
           }
@@ -2072,26 +2322,31 @@
         document.getElementById("btnLockAdmin")?.addEventListener("click", () => {
           isAdmin = false;
           updateAdminUi();
-          showToast("Modalità Admin bloccata.", "info");
+          showToast("Sei uscito dall'Area Admin.", "info");
         });
 
         document.getElementById("btnChangePin")?.addEventListener("click", openChangePinModal);
         document.getElementById("cancelChangePinModal")?.addEventListener("click", closeChangePinModal);
+
         document.getElementById("btnInstallApp")?.addEventListener("click", openInstallAppModal);
         document.getElementById("closeInstallAppModal")?.addEventListener("click", closeInstallAppModal);
         document.getElementById("closeInstallAppModalBtn")?.addEventListener("click", closeInstallAppModal);
-        document.getElementById("btnTriggerNativeInstall")?.addEventListener("click", async () => {
-          if (!deferredInstallPrompt) return;
-          try {
+        document.getElementById("btnTriggerNativeInstall")?.addEventListener("click", () => {
+          if (deferredInstallPrompt) {
             deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-          } catch (_) {}
-          deferredInstallPrompt = null;
-          closeInstallAppModal();
+            deferredInstallPrompt.userChoice.catch(() => {});
+          }
         });
+
         document.getElementById("btnContacts")?.addEventListener("click", openContactsModal);
         document.getElementById("closeContactsModal")?.addEventListener("click", closeContactsModal);
         document.getElementById("closeContactsModalBtn")?.addEventListener("click", closeContactsModal);
+        document.getElementById("btnSlidePrev")?.addEventListener("click", () => scrollCarouselBy(-1));
+        document.getElementById("btnSlideNext")?.addEventListener("click", () => scrollCarouselBy(1));
+        document.getElementById("matchesGrid")?.addEventListener("scroll", () => {
+          window.requestAnimationFrame(updateCarouselControls);
+        }, { passive: true });
+        window.addEventListener("resize", updateCarouselControls);
         document.getElementById("changePinForm")?.addEventListener("submit", (e) => {
           e.preventDefault();
           const nextPin = String(document.getElementById("newPinInput")?.value || "").trim();
@@ -2190,6 +2445,7 @@
       }
 
       document.addEventListener("DOMContentLoaded", () => {
+        getOrCreateDeviceId();
         setupPwaInstallSupport();
         initEmailJsClient();
         loadState();
