@@ -836,9 +836,12 @@
       let deviceAdminNotifEnabled = false;
       const notifiedClosedMatchIds = new Set();
       let isInitialRemoteSnapshot = true;
+      let latestPublishedFingerprint = "";
+      let autoUpdateCheckTimer = null;
+      let autoReloadInProgress = false;
 
-      function timeToMinutes(hhmm) {
-        const parts = String(hhmm || "00:00").split(":").map(Number);
+      function timeToMinutes(timeStr) {
+        const parts = String(timeStr || "00:00").split(":").map(Number);
         return (parts[0] || 0) * 60 + (parts[1] || 0);
       }
 
@@ -3152,15 +3155,130 @@
         } catch (_) {}
       }
 
-      async function forceHardReloadLatestVersion() {
-        showToast("Aggiornamento all'ultima versione in corso...", "info");
+      function computeDocumentFingerprint(htmlText, headersObj = {}) {
+        const cleanHtml = String(htmlText || "")
+          .replace(/\?v=[^"'&\s)]+/g, "")
+          .replace(/data-auto-ts="[^"]*"/g, "")
+          .trim();
+        let hash = 2166136261;
+        for (let i = 0; i < cleanHtml.length; i++) {
+          hash ^= cleanHtml.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const etag = String(headersObj.etag || "");
+        const lastMod = String(headersObj.lastModified || "");
+        return `${(hash >>> 0).toString(16)}_${cleanHtml.length}_${etag}_${lastMod}`;
+      }
+
+      async function checkPublishedSiteUpdate(forceReloadIfChanged = false) {
+        if (autoReloadInProgress) return false;
+        if (window.location.protocol === "file:") return false;
+
+        try {
+          const baseUrl = new URL(window.location.href);
+          baseUrl.searchParams.delete("v");
+          baseUrl.searchParams.set("_check", `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+
+          const res = await fetch(baseUrl.toString(), {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+              "Cache-Control": "no-cache, no-store, must-revalidate",
+              "Pragma": "no-cache",
+              "Expires": "0"
+            }
+          });
+
+          if (!res.ok) return false;
+          const htmlText = await res.text();
+          if (!htmlText || !/<html[\s>]/i.test(htmlText)) return false;
+
+          const fingerprint = computeDocumentFingerprint(htmlText, {
+            etag: res.headers.get("etag") || "",
+            lastModified: res.headers.get("last-modified") || ""
+          });
+
+          if (!latestPublishedFingerprint) {
+            latestPublishedFingerprint = fingerprint;
+            return false;
+          }
+
+          if (fingerprint && fingerprint !== latestPublishedFingerprint) {
+            latestPublishedFingerprint = fingerprint;
+            if (forceReloadIfChanged) {
+              await forceHardReloadLatestVersion(true);
+            } else {
+              autoReloadInProgress = true;
+              showToast("Nuova versione del sito pubblicata! Aggiornamento automatico in corso...", "success");
+              await clearBrowserCachesAndServiceWorkers();
+              setTimeout(() => {
+                try {
+                  const target = new URL(window.location.href);
+                  target.searchParams.set("v", `${APP_BUILD_VERSION}_${Date.now()}`);
+                  window.location.replace(target.toString());
+                } catch (_) {
+                  window.location.reload();
+                }
+              }, 900);
+            }
+            return true;
+          }
+          return false;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function startAutomaticPublishSync() {
+        checkPublishedSiteUpdate(false);
+
+        clearInterval(autoUpdateCheckTimer);
+        autoUpdateCheckTimer = setInterval(() => {
+          if (!document.hidden) {
+            checkPublishedSiteUpdate(false);
+          }
+        }, 12000);
+
+        window.addEventListener("focus", () => {
+          checkPublishedSiteUpdate(false);
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            checkPublishedSiteUpdate(false);
+          }
+        });
+      }
+
+      async function forceHardReloadLatestVersion(isAutomatic = false) {
+        if (autoReloadInProgress) return;
+        autoReloadInProgress = true;
+
+        const btn = document.getElementById("btnForceRefreshApp");
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = `<span>⏳</span><span>Aggiornamento...</span>`;
+        }
+
+        if (!isAutomatic) {
+          showToast("Pulizia cache e aggiornamento all'ultima versione...", "info");
+        }
+
+        if (hasPendingLocalChanges) {
+          try {
+            await syncStateToCloud();
+          } catch (_) {}
+        }
+
+        await fetchCloudOnce();
         await clearBrowserCachesAndServiceWorkers();
+
         try {
           const url = new URL(window.location.href);
           url.searchParams.set("v", `${APP_BUILD_VERSION}_${Date.now()}`);
           window.location.replace(url.toString());
         } catch (_) {
-          window.location.reload(true);
+          window.location.reload();
         }
       }
 
@@ -3432,6 +3550,7 @@
         renderAdminAlerts();
         renderAdminClosedCourtControls();
         startRealtimeSync();
+        startAutomaticPublishSync();
       });
     })();
   </script>
